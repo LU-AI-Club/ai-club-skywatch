@@ -1,0 +1,96 @@
+{
+  "_comment": [
+    "The curated demo set for the spoofing detector — Week 15, Item 2.",
+    "",
+    "Machine-readable rather than Markdown so there is exactly one source of",
+    "truth: scripts/add_spoofing_detections.py reads this file, and its --list",
+    "flag renders the human-facing table from it. A prose manifest alongside a",
+    "parsed one drifts the first time somebody edits only the prose.",
+    "",
+    "Every `expect` below was measured by running the detector over the fixture,",
+    "not guessed. Re-measure after any threshold change:",
+    "    python scripts/add_spoofing_detections.py --list --verify",
+    "",
+    "Ordered worst-first, which is also the order to demo them in: the",
+    "impossible ones land hardest, and the pairs at the end show the detector",
+    "staying quiet on traffic that only looks suspicious."
+  ],
+
+  "detector_id": "skywatch.spoofing",
+  "source_id": "demo",
+
+  "scenarios": [
+    {
+      "name": "teleport",
+      "fixture": "pos_teleport.json",
+      "expect": { "gate": "teleport_v1", "severity": "HIGH" },
+      "also_fires": ["speed_delta_v1", "coexistence_v1"],
+      "narrative": "An aircraft reports a position 47 nautical miles from where it was five seconds earlier. That implies about 34,000 knots. Nothing flies at thirty-four thousand knots, so one of the two positions is false."
+    },
+    {
+      "name": "impossible-turn",
+      "fixture": "pos_impossible_turn.json",
+      "expect": { "gate": "turn_rate_v1", "severity": "HIGH" },
+      "also_fires": [],
+      "narrative": "The aircraft's heading swings faster than the airframe can physically turn at that speed. A jet at cruise cannot pivot like a quadcopter."
+    },
+    {
+      "name": "registry-mismatch",
+      "fixture": "pos_registry_mismatch.json",
+      "expect": { "gate": "registry_mismatch_v1", "severity": "HIGH" },
+      "_remap_icao24": false,
+      "_remap_note": "This rule looks the address up in faa_registry_sample.csv. a7f3d1 is the Cessna 172S it needs to find; rewriting it would make the rule fall silent.",
+      "also_fires": [],
+      "narrative": "The address belongs to a light aircraft in the FAA registry, but it is reporting airliner speeds at airliner altitude. The transponder says Cessna; the flying says jet."
+    },
+    {
+      "name": "two-transmitters",
+      "fixture": "pos_impersonation.json",
+      "expect": { "gate": "coexistence_v1", "severity": "MEDIUM" },
+      "also_fires": ["teleport_v1", "pingpong_v1", "speed_delta_v1", "turn_rate_v1"],
+      "narrative": "One identity reported from two places at once, flipping back and forth between them. This is not one aircraft with a bad fix — it is two transmitters claiming to be the same aeroplane."
+    },
+    {
+      "name": "speed-lie",
+      "fixture": "pos_speed_lie_short_interval.json",
+      "expect": { "gate": "speed_delta_v1", "severity": "MEDIUM" },
+      "also_fires": [],
+      "narrative": "The aircraft claims 100 knots while its own positions show it covering ground at 450. The reports are only half a second apart with real GPS noise in them, so the detector has to separate a genuine lie from measurement error."
+    },
+    {
+      "name": "climb-lie",
+      "fixture": "pos_vrate_contradiction.json",
+      "expect": { "gate": "vrate_delta_v1", "severity": "MEDIUM" },
+      "also_fires": [],
+      "narrative": "It reports climbing at 3,500 feet per minute while its altitude never changes. The vertical story and the altitude story contradict each other."
+    },
+    {
+      "name": "gps-jamming",
+      "fixture": "pos_integrity_collapse.json",
+      "expect": { "gate": "nic_floor_v1", "severity": "LOW" },
+      "also_fires": [],
+      "narrative": "The aircraft's own confidence in its GPS fix collapses to zero and stays there. We are not calling the position wrong — we are reporting that the aircraft itself says it cannot vouch for it, which is what jamming looks like from the outside."
+    },
+    {
+      "name": "marginal-speed",
+      "fixture": "pos_speed_contradiction.json",
+      "expect": { "gate": "speed_delta_v1", "severity": "LOW" },
+      "also_fires": [],
+      "narrative": "Positions imply 450 knots against a reported 306 — a real disagreement, but a modest one. Worth showing because the detector grades it LOW rather than crying wolf: not every inconsistency is an attack."
+    },
+    {
+      "name": "normal-turn",
+      "fixture": "neg_standard_turn.json",
+      "expect": { "gate": null, "severity": null },
+      "also_fires": [],
+      "narrative": "A textbook rate-one turn — the manoeuvre every airliner flies on approach. Nothing fires. Pair this with the impossible turn: same shape of event, and the detector tells them apart."
+    },
+    {
+      "name": "brief-gps-dip",
+      "fixture": "neg_brief_nic_dip.json",
+      "expect": { "gate": null, "severity": null },
+      "also_fires": [],
+      "narrative": "Navigation integrity drops for a moment and recovers, which ordinary receivers do all day. Nothing fires, because the rule requires the collapse to hold. Pair this with the jamming scenario."
+    }
+  ]
+}
