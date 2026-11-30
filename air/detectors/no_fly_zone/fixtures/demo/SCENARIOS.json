@@ -1,0 +1,168 @@
+{
+  "_comment": [
+    "The curated demo set for the no-fly-zone detector (Week 15, Item 2).",
+    "",
+    "scripts/add_no_fly_zone_detections.py reads this file, and its --list flag",
+    "prints the table a presenter reads from. It is the only copy: a Markdown",
+    "version kept next to it would drift the first time someone edits just one.",
+    "",
+    "Each `expect` was measured by running the detector, not guessed. Check them",
+    "again after any change to thresholds, zones or the severity policy:",
+    "    python scripts/add_no_fly_zone_detections.py --list --verify",
+    "",
+    "Zones are the ones the live runner loads: klyh-local-faa.geojson (real FAA",
+    "special-use airspace) plus the SYNTHETIC klyh-demo.geojson DEMO-1. Two",
+    "scenarios are real aircraft from the club's recorded hour",
+    "(data/lynchburg_adsb.csv). The rest are scripted straight-line or circling",
+    "tracks, built the same way as tests/air/detectors/no_fly_zone/test_nfz_recall.py.",
+    "",
+    "Time of day: the detector runs on the rebased timestamps, so it judges each",
+    "zone's schedule against the time you load. P-56, P-56 #2 and DEMO-1 are",
+    "ALWAYS active. R-6602A is only HIGH from May 1 to Sep 15, so during the",
+    "December demo it is LOW. The MOAs are capped at LOW at any hour. --verify",
+    "runs at the current time by default; pass --at to rehearse a specific time.",
+    "`also_fires` lists zones a scenario may add depending on the time of day;",
+    "--verify accepts them but does not require them.",
+    "",
+    "Ordered worst-first, which is also the demo order: the real aircraft first,",
+    "then the prohibited areas, then the cases where the detector deliberately",
+    "says less, and finally the one it must stay quiet on."
+  ],
+
+  "detector_id": "skywatch.no_fly_zone",
+
+  "scenarios": [
+    {
+      "name": "klyh-departure-demo1",
+      "track": {
+        "kind": "readsb_csv",
+        "fixture": "klyh_real_traffic.csv",
+        "icao24": "a98488"
+      },
+      "expect": [{ "zone_id": "DEMO-1", "severity": "HIGH" }],
+      "narrative": "A real aircraft picked up by the club's own receiver takes off from Lynchburg and climbs west straight through DEMO-1 at about 2,700 ft. DEMO-1 is a practice zone we invented, not real airspace, but the aircraft, its position reports and the detector's decision are all real."
+    },
+    {
+      "name": "p56-white-house",
+      "track": {
+        "kind": "crossing",
+        "through": [38.8924, -77.0265],
+        "alt_ft": 1500,
+        "speed_kt": 120,
+        "heading_deg": 90,
+        "step_s": 1,
+        "icao24": "a7d001",
+        "callsign": "N512LU",
+        "squawk": "1200"
+      },
+      "expect": [{ "zone_id": "P-56", "severity": "HIGH" }],
+      "narrative": "A light aircraft at 1,500 ft flies east straight across P-56, the prohibited area over the White House and National Mall. That airspace is closed from the surface to 18,000 ft at all times, so this is HIGH."
+    },
+    {
+      "name": "p56-helicopter-orbit",
+      "track": {
+        "kind": "orbit",
+        "center": [38.8924, -77.0265],
+        "radius_deg": [0.003, 0.004],
+        "alt_ft": 800,
+        "speed_kt": 40,
+        "duration_s": 180,
+        "step_s": 1,
+        "icao24": "a7d002",
+        "callsign": "N88HX"
+      },
+      "expect": [{ "zone_id": "P-56", "severity": "HIGH" }],
+      "narrative": "A helicopter circles inside P-56 at 800 ft for three minutes. It sent 180 position reports, but the detector reports one incursion with its full duration instead of 180 separate alerts."
+    },
+    {
+      "name": "p56b-fast-pass",
+      "track": {
+        "kind": "crossing",
+        "through": [38.9214, -77.0669],
+        "alt_ft": 3000,
+        "speed_kt": 250,
+        "heading_deg": 90,
+        "step_s": 10,
+        "icao24": "a7d003",
+        "callsign": "EJA341"
+      },
+      "expect": [{ "zone_id": "P-56 #2", "severity": "HIGH" }],
+      "narrative": "A jet at 250 knots crosses P-56 #2 over the Naval Observatory, a zone less than a nautical mile wide, and we only get one report every 10 seconds, the slowest rate the live feed gives us. Only two of its reports land inside the zone, and it is still caught as HIGH."
+    },
+    {
+      "name": "p56-atc-squawk",
+      "track": {
+        "kind": "crossing",
+        "through": [38.8924, -77.0265],
+        "alt_ft": 1500,
+        "speed_kt": 120,
+        "heading_deg": 0,
+        "step_s": 1,
+        "icao24": "a7d004",
+        "callsign": "N731CP",
+        "squawk": "4521"
+      },
+      "expect": [{ "zone_id": "P-56", "severity": "HIGH" }],
+      "narrative": "Another aircraft crosses P-56 at 1,500 ft, heading north, but this one is transmitting an air-traffic-control-assigned code, so it may have permission. The detector still reports HIGH because it can't confirm permission, but its anomaly score drops to about 0.50 (the first P-56 crossing is about 0.91) to show it looks more likely to be authorized."
+    },
+    {
+      "name": "fort-pickett-r6602a",
+      "track": {
+        "kind": "crossing",
+        "through": [37.0297, -77.9108],
+        "alt_ft": 2500,
+        "speed_kt": 120,
+        "heading_deg": 90,
+        "step_s": 1,
+        "icao24": "a7d005",
+        "callsign": "N77FP"
+      },
+      "expect": [{ "zone_id": "R-6602A", "severity": "LOW" }],
+      "also_fires": [
+        { "zone_id": "BARFOOT 1 MOA", "severity": "LOW", "when": "sunrise to sunset only" },
+        { "zone_id": "BARFOOT 2 MOA", "severity": "LOW", "when": "sunrise to sunset only" }
+      ],
+      "narrative": "An aircraft crosses the Fort Pickett restricted area at 2,500 ft. R-6602A is published as active May 1 to Sep 15 and only by NOTAM outside that season. We have no NOTAM feed, so the detector doesn't know whether the zone is active and caps it at LOW. In daylight it also reports the two Barfoot MOAs stacked above, so one flight makes three rows; after sunset those MOAs are closed and only R-6602A shows."
+    },
+    {
+      "name": "evers-south-moa",
+      "track": {
+        "kind": "readsb_csv",
+        "fixture": "klyh_real_traffic.csv",
+        "icao24": "a3457b"
+      },
+      "expect": [{ "zone_id": "EVERS SOUTH MOA", "severity": "LOW" }],
+      "narrative": "A real aircraft at 11,000 ft passes through the Evers South MOA. Military Operations Areas are legal to fly through and the detector is designed to never rate them above LOW. This shows it noticing the MOA without raising an alarm."
+    },
+    {
+      "name": "p56b-edge-clip",
+      "track": {
+        "kind": "crossing",
+        "through": [38.9289, -77.0669],
+        "alt_ft": 1500,
+        "speed_kt": 120,
+        "heading_deg": 90,
+        "step_s": 1,
+        "icao24": "a7d006",
+        "callsign": "N204RV"
+      },
+      "expect": [{ "zone_id": "P-56 #2", "severity": "INFO" }],
+      "narrative": "An aircraft passes just outside P-56 #2, closer than its GPS position can be trusted. It may have clipped the edge or it may be GPS error, and the detector can't tell, so it reports INFO rather than accusing anyone."
+    },
+    {
+      "name": "p56-overflight-above",
+      "track": {
+        "kind": "crossing",
+        "through": [38.8924, -77.0265],
+        "alt_ft": 18200,
+        "speed_kt": 300,
+        "heading_deg": 90,
+        "step_s": 1,
+        "icao24": "a7d007",
+        "callsign": "AAL1874"
+      },
+      "expect": [],
+      "narrative": "An airliner at 18,200 ft passes directly over the White House. P-56 stops at 18,000 ft, so it is legal and the detector stays quiet. This is the true negative: being over the zone on the map is not enough, the altitude has to be inside the zone's limits too."
+    }
+  ]
+}

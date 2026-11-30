@@ -14,6 +14,7 @@ import {
 } from "../api/hooks";
 import type { Detection } from "../api/types";
 import { SpoofingOverlay } from "./overlays/SpoofingOverlay";
+import { NoFlyZoneOverlay } from "./overlays/NoFlyZoneOverlay";
 
 // Detector-specific overlays. A key present here replaces the generic dot with
 // that team's own component; a key absent falls back to DetectionOverlay, so
@@ -22,6 +23,7 @@ const TEAM_OVERLAYS: Partial<
   Record<OverlayKey, (props: { detections: Detection[] }) => JSX.Element | null>
 > = {
   spoofing: SpoofingOverlay,
+  "no-fly-zone": NoFlyZoneOverlay,
 };
 import { ProximityOverlay } from "./overlays/ProximityOverlay";
 

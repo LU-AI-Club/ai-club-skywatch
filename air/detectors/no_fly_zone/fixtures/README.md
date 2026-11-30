@@ -44,6 +44,22 @@ and positions are real; the zone is not.
 
 `tests/air/detectors/no_fly_zone/test_nfz_episodes.py` pins those numbers.
 
+## demo/
+
+The Week 15 demo set, read by `scripts/add_no_fly_zone_detections.py`.
+
+- `SCENARIOS.json`: nine scenarios (HIGH, LOW, INFO and one true negative),
+  each with its expected result and a one-paragraph narrative to read aloud.
+  The expected results were measured, not guessed; re-check them with
+  `python scripts/add_no_fly_zone_detections.py --list --verify`.
+- `klyh_real_traffic.csv`: the real raw rows for two aircraft cut from
+  `data/lynchburg_adsb.csv`: `a98488` departing KLYH through the synthetic
+  DEMO-1, and `a3457b` through the real Evers South MOA.
+
+Unlike the rest of this folder, the scenarios run against the zones the live
+runner loads (`klyh-local-faa.geojson` + `klyh-demo.geojson`), so they match the
+polygons the frontend draws.
+
 ## What is still missing
 
 No fixture yet covers `on_ground`, `bad_input` (both altitudes null) or

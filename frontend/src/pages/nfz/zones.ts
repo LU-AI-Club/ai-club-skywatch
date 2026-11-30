@@ -81,6 +81,10 @@ interface NfzMetadata {
     penetration_nm?: number;
     dwell_sec?: number;
     episode_status?: string;
+    report_count?: number;
+    peak_score_at?: string;
+    entry_source_row_id?: string;
+    exit_source_row_id?: string;
   };
 }
 
