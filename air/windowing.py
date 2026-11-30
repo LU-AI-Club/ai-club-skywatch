@@ -166,8 +166,25 @@ def detection_dedup_key(detection: Any) -> tuple:
 
     metadata = getattr(detection, "metadata", None) or {}
     scope = DEDUP_SCOPE_EVENT
+    gate = None
     if hasattr(metadata, "get"):
         scope = metadata.get("dedup_scope", DEDUP_SCOPE_EVENT)
+        # Which rule fired is part of a finding's identity. Several rules can
+        # share one detection_type -- spoofing's coexistence_v1 and
+        # pingpong_v1 are both "identity_coexistence", turn_rate_v1 and
+        # speed_delta_v1 are both "kinematic_inconsistency" -- so without this
+        # two genuinely different findings about one aircraft at one moment
+        # collapse into a single row, and the second silently replaces the
+        # first.
+        #
+        # Measured: a scenario that fired five rules stored three, losing the
+        # two the scenario was built to show.
+        #
+        # None when a detector sets no gate, which leaves its keys byte-for-
+        # byte what they were -- Proximity and No-Fly-Zone are unaffected.
+        candidate = metadata.get("gate")
+        if isinstance(candidate, str) and candidate:
+            gate = candidate
     if scope not in DEDUP_SCOPES:
         raise ValueError(
             f"unknown dedup_scope {scope!r}; expected one of {DEDUP_SCOPES}"
@@ -183,6 +200,7 @@ def detection_dedup_key(detection: Any) -> tuple:
         getattr(detection, "detector_id", None),
         getattr(detection, "detector_version", None),
         getattr(detection, "detection_type", None),
+        gate,
         entities,
         start_key,
     )

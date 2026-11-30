@@ -11,6 +11,7 @@
 // disagree with the detector, and then there would be two answers.
 import type { Detection } from "../../api/types";
 import { SPOOFING_GATES } from "./AlgorithmPanel";
+import { TrackSketch } from "./TrackSketch";
 
 const NAMES = new Map(SPOOFING_GATES.map((g) => [g.gate, g.name]));
 const QUESTIONS = new Map(SPOOFING_GATES.map((g) => [g.gate, g.question]));
@@ -38,6 +39,45 @@ function when(iso: string | null | undefined): string {
   return Number.isNaN(t.getTime()) ? String(iso) : t.toLocaleString();
 }
 
+
+/**
+ * Confidence in words as well as a number.
+ *
+ * Week 15 asks for "a number *and* an uncertainty phrasing", and the reason is
+ * that 0.73 means nothing to someone seeing it for the first time. The bands
+ * describe how sure the detector is that two things disagree -- never how
+ * dangerous it is, which is not a question this detector answers.
+ */
+function uncertainty(confidence: number | null): string | null {
+  if (confidence === null) return null;
+  if (confidence >= 0.9) return "near certain the readings disagree";
+  if (confidence >= 0.7) return "confident the readings disagree";
+  if (confidence >= 0.5) return "a likely disagreement, worth a look";
+  return "weak evidence — could be measurement error";
+}
+
+interface Step {
+  step_name?: unknown;
+  timestamp?: unknown;
+  parameters?: unknown;
+}
+
+function provenanceOf(d: Detection): {
+  system: string | null;
+  sourceRef: string | null;
+  chain: Step[];
+} {
+  const p = d.provenance;
+  if (!p || typeof p !== "object") return { system: null, sourceRef: null, chain: [] };
+  const rec = p as Record<string, unknown>;
+  const chain = Array.isArray(rec.processing_chain) ? (rec.processing_chain as Step[]) : [];
+  return {
+    system: typeof rec.source_system === "string" ? rec.source_system : null,
+    sourceRef: typeof rec.raw_source_ref === "string" ? rec.raw_source_ref : null,
+    chain,
+  };
+}
+
 export function DetectionDetail({
   detection,
   onClose,
@@ -56,6 +96,10 @@ export function DetectionDetail({
   const unit = str(event.unit) ?? "";
   const score = num(m.anomaly_score);
   const facts = list(m.explanation_facts);
+  const provenance = provenanceOf(detection);
+  const phrase = uncertainty(
+    typeof detection.confidence === "number" ? detection.confidence : null,
+  );
   const limits = list(m.limitations);
 
   // How far past the line it went. The detector's own severity already
@@ -148,6 +192,7 @@ export function DetectionDetail({
         <dd>
           {typeof detection.confidence === "number" ? detection.confidence.toFixed(2) : "—"}
           {score !== null && <span className="muted"> (anomaly {score.toFixed(2)})</span>}
+          {phrase && <div className="muted small">{phrase}</div>}
         </dd>
         <dt>First seen</dt>
         <dd>{when(detection.temporal_bounds_start)}</dd>
@@ -162,8 +207,76 @@ export function DetectionDetail({
         <dt>Rule</dt>
         <dd>
           <code>{gate ?? "—"}</code>
+          {/* The version matters for an audit: thresholds change, and a
+              finding from 0.1.0 was judged by 0.1.0's limits. */}
+          <span className="muted"> · {detection.detector_version}</span>
         </dd>
       </dl>
+
+      {/* Item 3: the recent track, so the finding sits in context rather than
+          being a number on its own. */}
+      <h3>Recent track</h3>
+      <TrackSketch
+        entityId={String(detection.entity_id)}
+        flaggedFrom={detection.temporal_bounds_start ?? null}
+        flaggedTo={detection.temporal_bounds_end ?? null}
+      />
+
+      {/* Item 3: where this came from and what processed it. The TCE question
+          is "can we trust it", and lineage is half the answer -- the other
+          half is the measurement above. */}
+      <h3>Where this came from</h3>
+      <dl className="detail-grid">
+        <dt>Source</dt>
+        <dd>{provenance.system ?? "—"}</dd>
+        <dt>Record</dt>
+        <dd>
+          <code className="wrap">{provenance.sourceRef ?? "—"}</code>
+        </dd>
+        <dt>Detector</dt>
+        <dd>
+          {detection.detector_id} <span className="muted">{detection.detector_version}</span>
+        </dd>
+      </dl>
+
+      {provenance.chain.length > 0 && (
+        <ol className="lineage">
+          {provenance.chain.map((step, i) => {
+            const name = typeof step.step_name === "string" ? step.step_name : `step ${i + 1}`;
+            const params =
+              step.parameters && typeof step.parameters === "object"
+                ? (step.parameters as Record<string, unknown>)
+                : null;
+            return (
+              <li key={i}>
+                <code>{name}</code>
+                {typeof step.timestamp === "string" && (
+                  <span className="muted"> · {when(step.timestamp)}</span>
+                )}
+                {params && (
+                  // The thresholds this finding was judged against, recorded
+                  // at the moment it fired. Collapsed because it is long, and
+                  // present because "what limit did you use?" is the first
+                  // question anyone audits.
+                  <details className="params">
+                    <summary className="muted small">
+                      {Object.keys(params).length} settings in force
+                    </summary>
+                    <dl className="param-grid">
+                      {Object.entries(params).map(([k, v]) => (
+                        <div key={k}>
+                          <dt>{k}</dt>
+                          <dd>{String(v)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </aside>
   );
 }

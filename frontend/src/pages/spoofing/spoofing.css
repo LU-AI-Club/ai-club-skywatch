@@ -195,3 +195,35 @@
   .gate-row { grid-template-columns: 1fr 44px; }
   .gate-bar { display: none; }
 }
+
+/* ---- Item 3: provenance, track sketch, uncertainty ---------------------- */
+.detail .small { font-size: 11.5px; }
+.detail code.wrap { overflow-wrap: anywhere; font-size: 11px; }
+
+.sketch { margin: 8px 0 0; }
+.sketch svg {
+  display: block;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.sketch figcaption { margin-top: 5px; }
+
+/* The processing chain: each step the finding passed through, in order. */
+.lineage { margin: 10px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.7; }
+.lineage code { font-size: 11.5px; }
+.params { margin: 4px 0 0; }
+.params summary { cursor: pointer; }
+.param-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+.param-grid > div { display: contents; }
+.param-grid dt { color: var(--muted); }
+.param-grid dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
