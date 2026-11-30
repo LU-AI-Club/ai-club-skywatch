@@ -42,9 +42,13 @@ function detectedAt(value: string): string {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 import DetectorHealth from "../components/DetectorHealth";
+import { ProximityDetail } from "./ProximityDetail";
 
 export function ProximityPage() {
   const [hours, setHours] = useState<Range>(336);
+  // Which row's evidence panel is open. Held by id, not by the row object, so
+  // a refresh that replaces the array keeps the panel on the same detection.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { data, loading, error, reload } = useProximityDetections({ since_hours: hours });
   const rows = loading || error ? [] : (data ?? []);
   const mediumOrHigher = rows.filter((row) =>
@@ -53,6 +57,7 @@ export function ProximityPage() {
   const sortedRows = [...rows].sort((a, b) =>
     Date.parse(b.last_detected_at) - Date.parse(a.last_detected_at),
   );
+  const selected = rows.find((row) => row.detection_id === selectedId) ?? null;
 
   return (
     <div className="page proximity-page">
@@ -80,6 +85,27 @@ export function ProximityPage() {
         .proximity-page .pair-table td:not(:first-child) { font-variant-numeric: tabular-nums; white-space: nowrap; }
         .proximity-page .aircraft-pair { font-weight: 650; }
         .proximity-page .pair-separator { color: var(--muted); margin: 0 8px; }
+        .proximity-page .pair-table tbody tr { cursor: pointer; }
+        .proximity-page .pair-table tbody tr:focus-visible { outline: 2px solid #78c8f8; outline-offset: -2px; }
+        .proximity-page .pair-table tbody tr.is-selected { background: var(--raised); box-shadow: inset 3px 0 0 var(--accent); }
+        .proximity-page .prox-detail { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 20px 22px; }
+        .proximity-page .prox-detail__head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+        .proximity-page .prox-detail__head h3 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+        .proximity-page .prox-detail__sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+        .proximity-page .prox-detail__narrative { margin: 14px 0 0; padding: 12px 14px; border-left: 2px solid var(--accent); background: var(--raised); border-radius: 0 8px 8px 0; font-size: 14px; }
+        .proximity-page .prox-detail section { margin-top: 20px; }
+        .proximity-page .prox-detail h4 { margin: 0 0 9px; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+        .proximity-page .prox-detail p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; }
+        .proximity-page .prox-detail__muted { color: var(--muted); font-size: 12.5px !important; }
+        .proximity-page .prox-detail__warn { color: var(--sev-medium); font-size: 12.5px !important; }
+        .proximity-page .prox-detail__facts { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.65; }
+        .proximity-page .prox-detail__measures { border-collapse: collapse; margin-bottom: 10px; min-width: 340px; }
+        .proximity-page .prox-detail__measures th { text-align: left; color: var(--muted); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; padding: 0 28px 7px 0; }
+        .proximity-page .prox-detail__measures td { padding: 5px 28px 5px 0; font-variant-numeric: tabular-nums; font-size: 14px; }
+        .proximity-page .prox-detail__kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0 0 10px; font-size: 13.5px; }
+        .proximity-page .prox-detail__kv dt { color: var(--muted); }
+        .proximity-page .prox-detail__kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+        .proximity-page .prox-detail__mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
         .proximity-page .context-note { margin-top: 16px; color: var(--muted); font-size: 12px; }
         @media (max-width: 760px) { .proximity-page .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 440px) { .proximity-page .stat-grid { grid-template-columns: 1fr; } .proximity-page .controls { width: 100%; } }
@@ -123,7 +149,21 @@ export function ProximityPage() {
               <th scope="col">Last seen</th>
             </tr></thead>
             <tbody>{sortedRows.map((row) => (
-              <tr key={row.detection_id}>
+              <tr
+                key={row.detection_id}
+                className={row.detection_id === selectedId ? "is-selected" : undefined}
+                onClick={() => setSelectedId(row.detection_id === selectedId ? null : row.detection_id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setSelectedId(row.detection_id === selectedId ? null : row.detection_id);
+                  }
+                }}
+                tabIndex={0}
+                role="button"
+                aria-expanded={row.detection_id === selectedId}
+                title="Show evidence and provenance"
+              >
                 <td className="aircraft-pair">{pair(row).length ? pair(row).map((id, index) => (
                   <span key={`${id}-${index}`}>{index > 0 && <span className="pair-separator" aria-hidden="true">↔</span>}{id.replace(ENTITY_PREFIX, "").toUpperCase()}</span>
                 )) : "—"}</td>
@@ -136,7 +176,8 @@ export function ProximityPage() {
             ))}</tbody>
           </table>
         </div>
-        <p className="context-note">Predictions assume constant speed and heading. Aircraft clearances and intent are not available from ADS-B.</p>
+        <p className="context-note">Select a row to see why it fired. Predictions assume constant speed and heading. Aircraft clearances and intent are not available from ADS-B.</p>
+        {selected && <ProximityDetail row={selected} onClose={() => setSelectedId(null)} />}
         </>
       )}
     </div>
