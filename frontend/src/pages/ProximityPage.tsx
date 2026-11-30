@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useProximityDetections } from "../api/hooks";
 import type { Detection } from "../api/types";
 import { EmptyState } from "../components/EmptyState";
@@ -57,7 +57,6 @@ export function ProximityPage() {
   const sortedRows = [...rows].sort((a, b) =>
     Date.parse(b.last_detected_at) - Date.parse(a.last_detected_at),
   );
-  const selected = rows.find((row) => row.detection_id === selectedId) ?? null;
 
   return (
     <div className="page proximity-page">
@@ -88,7 +87,9 @@ export function ProximityPage() {
         .proximity-page .pair-table tbody tr { cursor: pointer; }
         .proximity-page .pair-table tbody tr:focus-visible { outline: 2px solid #78c8f8; outline-offset: -2px; }
         .proximity-page .pair-table tbody tr.is-selected { background: var(--raised); box-shadow: inset 3px 0 0 var(--accent); }
-        .proximity-page .prox-detail { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 20px 22px; }
+        .proximity-page .detail-row:hover { background: transparent; }
+        .proximity-page .detail-row > td { padding: 0 0 16px; white-space: normal; border-bottom: 1px solid var(--border); }
+        .proximity-page .prox-detail { margin-top: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 20px 22px; }
         .proximity-page .prox-detail__head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
         .proximity-page .prox-detail__head h3 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
         .proximity-page .prox-detail__sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
@@ -149,8 +150,8 @@ export function ProximityPage() {
               <th scope="col">Last seen</th>
             </tr></thead>
             <tbody>{sortedRows.map((row) => (
+              <Fragment key={row.detection_id}>
               <tr
-                key={row.detection_id}
                 className={row.detection_id === selectedId ? "is-selected" : undefined}
                 onClick={() => setSelectedId(row.detection_id === selectedId ? null : row.detection_id)}
                 onKeyDown={(event) => {
@@ -173,11 +174,18 @@ export function ProximityPage() {
                 <td><SeverityBadge severity={row.severity} /></td>
                 <td>{detectedAt(row.last_detected_at)}</td>
               </tr>
+              {row.detection_id === selectedId && (
+                <tr className="detail-row">
+                  <td colSpan={6}>
+                    <ProximityDetail row={row} onClose={() => setSelectedId(null)} />
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             ))}</tbody>
           </table>
         </div>
         <p className="context-note">Select a row to see why it fired. Predictions assume constant speed and heading. Aircraft clearances and intent are not available from ADS-B.</p>
-        {selected && <ProximityDetail row={selected} onClose={() => setSelectedId(null)} />}
         </>
       )}
     </div>
