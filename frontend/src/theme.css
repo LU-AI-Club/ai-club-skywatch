@@ -1,18 +1,16 @@
-/* SkyWatch dark theme. Logo is monochrome (white on black), so the base is
-   white-on-near-black and the accent is Circuit cyan. Change --accent to
-   re-skin the whole app. Severity colors are independent of the accent and are
-   used consistently for all detections. */
+/* The interface palette follows Xenith's deep blue, silver, and red visual
+   identity. Detector severity colors remain independent of the accent. */
 :root {
-  --bg: #0a0a0c;
-  --surface: #141418;
-  --raised: #1c1c22;
-  --border: #2a2a32;
-  --text: #f4f4f6;
-  --muted: #9a9aa5;
+  --bg: #091626;
+  --surface: #111e2e;
+  --raised: #1a2c41;
+  --border: #314258;
+  --text: #f2f4f7;
+  --muted: #a8b2bf;
 
-  --accent: #22d3ee;
-  --accent-hover: #0891b2;
-  --on-accent: #06333b;
+  --accent: #f06b75;
+  --accent-hover: #ff8991;
+  --on-accent: #32090d;
 
   --sev-info: #3b82f6;
   --sev-low: #10b981;
