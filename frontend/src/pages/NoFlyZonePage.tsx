@@ -10,7 +10,7 @@
 //
 // Data refreshes on the app-wide interval (config.refreshIntervalMs).
 // Helpers live in ./nfz/; styles in ./nfz/nfz.css (scoped under .nfz).
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Fragment, Suspense, lazy, useEffect, useMemo, useState } from "react";
 import * as L from "leaflet";
 import { config } from "../config";
 import { useNoFlyZoneDetections } from "../api/hooks";
@@ -36,6 +36,16 @@ import {
   zoneTypeOf,
   type ZoneFeature,
 } from "./nfz/zones";
+import {
+  confidencePhrase,
+  demoScenario,
+  evidenceRefs,
+  lineageOf,
+  ruleName,
+  rulesVersion,
+} from "./nfz/evidence";
+import { NfzHealth } from "./nfz/NfzHealth";
+import { TrackSketch } from "./nfz/TrackSketch";
 import "./nfz/nfz.css";
 
 const WINDOWS = [
@@ -113,7 +123,8 @@ export function NoFlyZonePage() {
           (a, b) =>
             Number(isOngoing(b)) - Number(isOngoing(a)) ||
             sevRank(b) - sevRank(a) ||
-            Date.parse(b.last_detected_at) - Date.parse(a.last_detected_at),
+            Date.parse(b.temporal_bounds_end ?? b.last_detected_at) -
+              Date.parse(a.temporal_bounds_end ?? a.last_detected_at),
         ),
     [filtered, selectedZone],
   );
@@ -184,6 +195,8 @@ export function NoFlyZonePage() {
           </button>
         </div>
       </header>
+
+      <NfzHealth />
 
       {error && <EmptyState kind="error" message={`Couldn't load incursions: ${error}`} />}
       {zoneError && (
@@ -367,7 +380,7 @@ export function NoFlyZonePage() {
                   <th>Altitude</th>
                   <th>Dwell</th>
                   <th>Started</th>
-                  <th>Last seen</th>
+                  <th>Left zone</th>
                 </tr>
               </thead>
               <tbody>
@@ -397,7 +410,10 @@ export function NoFlyZonePage() {
                       <td>{typeof alt === "number" ? `${Math.round(alt).toLocaleString()} ft` : "—"}</td>
                       <td>{fmtDuration(durationSeconds(d, now))}</td>
                       <td>{new Date(d.temporal_bounds_start).toLocaleString()}</td>
-                      <td>{fmtAgo(d.last_detected_at, now)}</td>
+                      {/* When it left the zone, not last_detected_at: that column is
+                          when the row was last written, which for a batch load
+                          is the same moment for every row. */}
+                      <td>{isOngoing(d) ? "still inside" : fmtAgo(d.temporal_bounds_end, now)}</td>
                     </tr>
                   );
                 })}
@@ -535,8 +551,17 @@ function IncursionDetail({
   now: number;
   onClose: () => void;
 }) {
+  // Week 15, Item 3: why it fired, how sure, where it came from. Everything
+  // below is read from the stored row (plus the zone's published limits from
+  // the same GeoJSON the detector loaded); nothing is recomputed here.
   const m = meta(d);
   const ex = m.extras ?? {};
+  const demo = demoScenario(d);
+  const phrase = confidencePhrase(d.confidence);
+  const rules = rulesVersion(d);
+  const lineage = lineageOf(d);
+  const refs = evidenceRefs(d);
+  const dwell = durationSeconds(d, now);
   return (
     <>
       <div className="nfz-side-bar">
@@ -549,44 +574,74 @@ function IncursionDetail({
       <p className="nfz-muted">
         in <b style={{ color: zoneColor(zoneTypeOf(d)) }}>{zoneNameOf(d)}</b> ({zoneTypeOf(d)})
       </p>
+
+      {demo && (
+        <div className="nfz-demo">
+          <b>Demo scenario · {demo.name}</b>
+          {demo.narrative && <p>{demo.narrative}</p>}
+        </div>
+      )}
+
+      <h4>What fired</h4>
+      <dl className="nfz-dl">
+        <dt>Rule</dt>
+        <dd>
+          {ruleName(d)}
+          <div className="nfz-muted mono small">{String(d.detection_type)}</div>
+        </dd>
+        <dt>Detector</dt>
+        <dd>
+          <span className="mono">{d.detector_id}</span> {d.detector_version}
+          {/* Pins the rules AND the airspace publication cycle the zone came from. */}
+          {rules && <div className="nfz-muted mono small">{rules}</div>}
+        </dd>
+      </dl>
+
+      <h4>Measured against the zone</h4>
+      <div className="nfz-measure">
+        <div>
+          <span>Altitude</span>
+          <b>{typeof ex.altitude_ft === "number" ? `${Math.round(ex.altitude_ft).toLocaleString()} ft` : "—"}</b>
+          <small>zone {zone ? fmtAltBand(zone.properties) : "limits unknown"}</small>
+        </div>
+        <div>
+          <span>Inside the boundary</span>
+          <b>{typeof ex.penetration_nm === "number" ? `${Math.abs(ex.penetration_nm).toFixed(2)} nm` : "—"}</b>
+          <small>deepest point</small>
+        </div>
+        <div>
+          <span>Time inside</span>
+          <b>{fmtDuration(dwell)}</b>
+          <small>
+            {typeof ex.report_count === "number"
+              ? `${ex.report_count} report${ex.report_count === 1 ? "" : "s"}`
+              : "reports —"}
+          </small>
+        </div>
+      </div>
+
+      <h4>How sure</h4>
       <dl className="nfz-dl">
         <dt>Severity</dt>
         <dd>
           <SeverityBadge severity={d.severity} />
         </dd>
         <dt>Confidence</dt>
-        <dd>{typeof d.confidence === "number" ? `${Math.round(d.confidence * 100)}%` : "—"}</dd>
+        <dd>
+          {typeof d.confidence === "number" ? `${Math.round(d.confidence * 100)}%` : "—"}
+          {phrase && <div className="nfz-muted small">{phrase}</div>}
+        </dd>
         {typeof m.anomaly_score === "number" && (
           <>
             <dt>Anomaly score</dt>
-            <dd>{m.anomaly_score.toFixed(3)}</dd>
+            <dd>
+              {m.anomaly_score.toFixed(3)}
+              <div className="nfz-muted small">how unusual, 0 to 1; lowered when it looks authorised</div>
+            </dd>
           </>
         )}
-        <dt>Dwell</dt>
-        <dd>{fmtDuration(durationSeconds(d, now))}</dd>
-        {typeof ex.altitude_ft === "number" && (
-          <>
-            <dt>Altitude</dt>
-            <dd>{Math.round(ex.altitude_ft).toLocaleString()} ft</dd>
-          </>
-        )}
-        {typeof ex.penetration_nm === "number" && (
-          <>
-            <dt>Depth inside</dt>
-            <dd>{Math.abs(ex.penetration_nm).toFixed(2)} nm</dd>
-          </>
-        )}
-        {zone && (
-          <>
-            <dt>Zone altitudes</dt>
-            <dd>{fmtAltBand(zone.properties)}</dd>
-          </>
-        )}
-        <dt>Started</dt>
-        <dd>{new Date(d.temporal_bounds_start).toLocaleString()}</dd>
-        <dt>Ended</dt>
-        <dd>{d.temporal_bounds_end ? new Date(d.temporal_bounds_end).toLocaleString() : "—"}</dd>
       </dl>
+
       {m.explanation_facts?.length ? (
         <>
           <h4>Why it fired</h4>
@@ -599,7 +654,7 @@ function IncursionDetail({
       ) : null}
       {m.limitations?.length ? (
         <>
-          <h4>Caveats</h4>
+          <h4>What this does not tell you</h4>
           <ul className="nfz-facts muted">
             {m.limitations.map((f, i) => (
               <li key={i}>{f}</li>
@@ -607,6 +662,55 @@ function IncursionDetail({
           </ul>
         </>
       ) : null}
+
+      <h4>Track</h4>
+      <TrackSketch
+        entityId={d.entity_id}
+        zone={zone}
+        start={d.temporal_bounds_start}
+        end={d.temporal_bounds_end}
+      />
+
+      <h4>Where this came from</h4>
+      <dl className="nfz-dl">
+        <dt>Started</dt>
+        <dd>{new Date(d.temporal_bounds_start).toLocaleString()}</dd>
+        <dt>Ended</dt>
+        <dd>{d.temporal_bounds_end ? new Date(d.temporal_bounds_end).toLocaleString() : "still inside"}</dd>
+        <dt>Source</dt>
+        <dd>{lineage.system ?? "—"}</dd>
+        <dt>Peak report</dt>
+        <dd className="mono small">{lineage.sourceRef ?? "—"}</dd>
+        {lineage.steps.map((s, i) => (
+          <Fragment key={i}>
+            <dt>Processed by</dt>
+            <dd>
+              <span className="mono small">{s.name}</span>
+              {s.version && <div className="nfz-muted mono small">{s.version}</div>}
+            </dd>
+          </Fragment>
+        ))}
+        {refs.length > 0 && (
+          <>
+            <dt>Evidence</dt>
+            <dd>
+              <ul className="nfz-refs">
+                {refs.map((r, i) => (
+                  <li key={i} className="mono small">
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )}
+        {typeof d.detection_run_id === "string" && (
+          <>
+            <dt>Run</dt>
+            <dd className="mono small">{d.detection_run_id}</dd>
+          </>
+        )}
+      </dl>
     </>
   );
 }

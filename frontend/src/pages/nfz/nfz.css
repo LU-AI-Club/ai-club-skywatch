@@ -470,3 +470,91 @@
     max-height: 480px;
   }
 }
+
+/* ---- detector heartbeat (NfzHealth) ---- */
+.nfz-health {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  margin: -4px 0 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.nfz-health b {
+  color: var(--sev-low);
+  font-size: 11.5px;
+  letter-spacing: 0.4px;
+}
+.nfz-health.stale b {
+  color: var(--sev-medium);
+}
+.nfz-health.bad,
+.nfz-health.bad b {
+  color: var(--sev-critical);
+}
+
+/* ---- incursion evidence (Week 15, Item 3) ---- */
+.nfz .small {
+  font-size: 11.5px;
+}
+.nfz-demo {
+  margin: 10px 0 4px;
+  padding: 8px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+.nfz-demo b {
+  color: var(--accent);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.nfz-demo p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.nfz-measure {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.nfz-measure > div {
+  background: var(--raised);
+  border-radius: 8px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.nfz-measure span,
+.nfz-measure small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.nfz-measure b {
+  font-size: 15px;
+}
+.nfz-refs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  word-break: break-all;
+}
+.nfz-sketch {
+  margin: 0;
+}
+.nfz-sketch svg {
+  width: 100%;
+  height: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.nfz-sketch figcaption {
+  margin-top: 4px;
+  font-size: 11.5px;
+}
