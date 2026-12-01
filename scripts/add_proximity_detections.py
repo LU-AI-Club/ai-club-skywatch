@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -75,7 +76,9 @@ MANIFEST = FIXTURES / "proximity_demo" / "SCENARIOS.json"
 DETECTOR_ID = "skywatch.proximity"
 TABLE = "proximity_detections"
 DOMAIN = "air"
-DEFAULT_DSN = "postgresql://skywatch:skywatch@localhost:5442/skywatch"
+DEFAULT_DSN = os.environ.get(
+    "SKYWATCH_DB_DSN", "postgresql://skywatch:skywatch@localhost:5432/skywatch"
+)
 
 # Everything this script writes carries this source_id, which is what lets it
 # remove its own rows and nobody else's.
