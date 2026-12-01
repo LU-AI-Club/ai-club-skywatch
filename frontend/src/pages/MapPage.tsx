@@ -254,7 +254,7 @@ export function MapPage() {
 
       {panel === "search" && (
         <aside className="map-panel">
-          <div className="map-panel-body">
+          <div className="map-panel-body map-panel-body--search">
             <h2 className="map-panel-title">Search</h2>
             <MapSearch
               aircraft={aircraft}
