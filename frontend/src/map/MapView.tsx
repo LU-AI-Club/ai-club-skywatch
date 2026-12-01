@@ -133,6 +133,11 @@ export interface MapViewProps {
   showAircraft?: boolean;
   // Show the aircraft-type legend in the corner.
   showLegend?: boolean;
+  // Optional visibility gate: only aircraft for which this returns true are
+  // drawn (icon + trail). Trails keep accumulating for everyone, so toggling it
+  // never loses history. Undefined = show all. The icons themselves are
+  // unchanged; this only decides which ones appear.
+  aircraftFilter?: (f: AircraftFeature) => boolean;
   // Called once with the raw Leaflet map when it is ready.
   onReady?: (map: L.Map) => void;
   style?: CSSProperties;
@@ -142,6 +147,7 @@ export interface MapViewProps {
 export function MapView({
   showAircraft = true,
   showLegend = true,
+  aircraftFilter,
   onReady,
   style,
   children,
@@ -212,6 +218,13 @@ export function MapView({
       return;
     }
 
+    // Which aircraft are currently visible. Trails still accumulate for all of
+    // them below; only drawing is gated, so clearing a type filter brings a
+    // plane's existing trail straight back.
+    const visibleIds = new Set(
+      (aircraftFilter ? aircraft.filter(aircraftFilter) : aircraft).map((f) => f.id),
+    );
+
     // 1. Append each aircraft's latest position (only when it moved), and keep
     //    its tint current.
     for (const f of aircraft) {
@@ -239,7 +252,8 @@ export function MapView({
     }
 
     // 3. Draw each trail as segments that fade with age, tinted by type.
-    for (const trail of trails.values()) {
+    for (const [id, trail] of trails) {
+      if (!visibleIds.has(id)) continue;
       const pts = trail.points;
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1];
@@ -264,13 +278,14 @@ export function MapView({
 
     // 4. Draw the aircraft icons on top, each rotated to face its track.
     for (const f of aircraft) {
+      if (!visibleIds.has(f.id)) continue;
       const [lon, lat] = f.geometry.coordinates;
       const kind = aircraftKind(f.properties.category);
       L.marker([lat, lon], { icon: aircraftIcon(kind, f.properties.cog) })
         .bindPopup(popupHtml(f.properties, kind))
         .addTo(layer);
     }
-  }, [aircraft, showAircraft]);
+  }, [aircraft, showAircraft, aircraftFilter]);
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%", ...style }}>
