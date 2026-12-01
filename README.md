@@ -96,3 +96,8 @@ docs/                      playbook + contributing guide
 
 ## ADS-B Antennae Map  
 [Click Here!](https://www.airnavradar.com/stations/extrpi728073)
+
+## Run Everything
+```bash
+docker compose --profile poller --profile runners up -d --build
+```

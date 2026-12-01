@@ -43,13 +43,13 @@ FROM generate_series(0, 7) AS i
 CROSS JOIN (VALUES
     -- entity_id,         lat0,    lon0,    dlat,      dlon,      sog, cog, payload
     ('icao24:aa1001', 37.250, -79.300,  0.021430,  0.028570, 430, 45,
-        '{"callsign":"SPOOF1","altitude_ft":"33000","squawk":"1200","emitter_category":"A3"}'),
+        '{"callsign":"SPOOF1","altitude_ft":33000,"squawk":"1200","emitter_category":"A3"}'),
     ('icao24:bb2001', 37.300, -79.350,  0.004710,  0.023570, 300, 80,
-        '{"callsign":"PROX1","altitude_ft":"10000","squawk":"4471","emitter_category":"A3"}'),
+        '{"callsign":"PROX1","altitude_ft":10000,"squawk":"4471","emitter_category":"A3"}'),
     ('icao24:bb2002', 37.370, -79.350, -0.004860,  0.022860, 280, 100,
-        '{"callsign":"PROX2","altitude_ft":"10200","squawk":"5213","emitter_category":"A1"}'),
+        '{"callsign":"PROX2","altitude_ft":10200,"squawk":"5213","emitter_category":"A1"}'),
     ('icao24:cc3001', 37.460, -79.280, -0.007140,  0.017140, 190, 120,
-        '{"callsign":"NFZ1","altitude_ft":"4500","squawk":"7001","emitter_category":"A5"}')
+        '{"callsign":"NFZ1","altitude_ft":4500,"squawk":"7001","emitter_category":"A5"}')
 ) AS a(entity_id, lat0, lon0, dlat, dlon, sog, cog, payload);
 
 -- 3a. Spoofing: one aircraft, a kinematic inconsistency at its latest fix.

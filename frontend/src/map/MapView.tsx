@@ -10,41 +10,9 @@ import { config } from "../config";
 import { useObservations } from "../api/observations";
 import { MapContext } from "./mapContext";
 import type { AircraftFeature } from "../api/types";
-
-// --- Aircraft type, from the ADS-B emitter category ------------------------
-// A1/A2 = light, A3/A4/A5 = large, A7 = rotorcraft; everything else (incl. no
-// category, gliders, drones, ground vehicles) is "unknown".
-type AircraftKind = "passenger" | "private" | "helicopter" | "unknown";
-
-function aircraftKind(category: string | null): AircraftKind {
-  switch (category) {
-    case "A3":
-    case "A4":
-    case "A5":
-      return "passenger";
-    case "A1":
-    case "A2":
-      return "private";
-    case "A7":
-      return "helicopter";
-    default:
-      return "unknown";
-  }
-}
-
-const KIND_LABEL: Record<AircraftKind, string> = {
-  passenger: "Passenger",
-  private: "Private",
-  helicopter: "Helicopter",
-  unknown: "Unknown",
-};
-
-const KIND_COLOR: Record<AircraftKind, string> = {
-  passenger: "#38bdf8", // sky blue
-  private: "#facc15", // gold
-  helicopter: "#f472b6", // pink
-  unknown: "#94a3b8", // slate
-};
+// Icon colors, legend labels and the kind classification all come from here, so
+// the map and the type filter stay in lockstep.
+import { aircraftKind, KIND_COLOR, KIND_LABEL, type AircraftKind } from "./aircraftKind";
 
 // Each icon points "up" (north) at 0°, so rotating by the track (cog) makes it
 // face its direction of travel. Built once per kind with the color baked in.
@@ -133,6 +101,11 @@ export interface MapViewProps {
   showAircraft?: boolean;
   // Show the aircraft-type legend in the corner.
   showLegend?: boolean;
+  // Optional visibility gate: only aircraft for which this returns true are
+  // drawn (icon + trail). Trails keep accumulating for everyone, so toggling it
+  // never loses history. Undefined = show all. The icons themselves are
+  // unchanged; this only decides which ones appear.
+  aircraftFilter?: (f: AircraftFeature) => boolean;
   // Called once with the raw Leaflet map when it is ready.
   onReady?: (map: L.Map) => void;
   style?: CSSProperties;
@@ -142,6 +115,7 @@ export interface MapViewProps {
 export function MapView({
   showAircraft = true,
   showLegend = true,
+  aircraftFilter,
   onReady,
   style,
   children,
@@ -212,6 +186,13 @@ export function MapView({
       return;
     }
 
+    // Which aircraft are currently visible. Trails still accumulate for all of
+    // them below; only drawing is gated, so clearing a type filter brings a
+    // plane's existing trail straight back.
+    const visibleIds = new Set(
+      (aircraftFilter ? aircraft.filter(aircraftFilter) : aircraft).map((f) => f.id),
+    );
+
     // 1. Append each aircraft's latest position (only when it moved), and keep
     //    its tint current.
     for (const f of aircraft) {
@@ -239,7 +220,8 @@ export function MapView({
     }
 
     // 3. Draw each trail as segments that fade with age, tinted by type.
-    for (const trail of trails.values()) {
+    for (const [id, trail] of trails) {
+      if (!visibleIds.has(id)) continue;
       const pts = trail.points;
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1];
@@ -264,13 +246,14 @@ export function MapView({
 
     // 4. Draw the aircraft icons on top, each rotated to face its track.
     for (const f of aircraft) {
+      if (!visibleIds.has(f.id)) continue;
       const [lon, lat] = f.geometry.coordinates;
       const kind = aircraftKind(f.properties.category);
       L.marker([lat, lon], { icon: aircraftIcon(kind, f.properties.cog) })
         .bindPopup(popupHtml(f.properties, kind))
         .addTo(layer);
     }
-  }, [aircraft, showAircraft]);
+  }, [aircraft, showAircraft, aircraftFilter]);
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%", ...style }}>
