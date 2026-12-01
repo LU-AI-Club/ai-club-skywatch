@@ -10,41 +10,9 @@ import { config } from "../config";
 import { useObservations } from "../api/observations";
 import { MapContext } from "./mapContext";
 import type { AircraftFeature } from "../api/types";
-
-// --- Aircraft type, from the ADS-B emitter category ------------------------
-// A1/A2 = light, A3/A4/A5 = large, A7 = rotorcraft; everything else (incl. no
-// category, gliders, drones, ground vehicles) is "unknown".
-type AircraftKind = "passenger" | "private" | "helicopter" | "unknown";
-
-function aircraftKind(category: string | null): AircraftKind {
-  switch (category) {
-    case "A3":
-    case "A4":
-    case "A5":
-      return "passenger";
-    case "A1":
-    case "A2":
-      return "private";
-    case "A7":
-      return "helicopter";
-    default:
-      return "unknown";
-  }
-}
-
-const KIND_LABEL: Record<AircraftKind, string> = {
-  passenger: "Passenger",
-  private: "Private",
-  helicopter: "Helicopter",
-  unknown: "Unknown",
-};
-
-const KIND_COLOR: Record<AircraftKind, string> = {
-  passenger: "#38bdf8", // sky blue
-  private: "#facc15", // gold
-  helicopter: "#f472b6", // pink
-  unknown: "#94a3b8", // slate
-};
+// Icon colors, legend labels and the kind classification all come from here, so
+// the map and the type filter stay in lockstep.
+import { aircraftKind, KIND_COLOR, KIND_LABEL, type AircraftKind } from "./aircraftKind";
 
 // Each icon points "up" (north) at 0°, so rotating by the track (cog) makes it
 // face its direction of travel. Built once per kind with the color baked in.
