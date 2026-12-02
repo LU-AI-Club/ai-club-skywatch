@@ -332,6 +332,11 @@ export function Nfz3DMap({
       extrusion("stems", 0.45);
       extrusion("planes", 0.95);
       extrusion("incursions", 0.95);
+      // Draw the see-through zones last. MapLibre records a translucent extrusion's
+      // nearest surface in the shared depth buffer, so anything drawn after a zone
+      // that sits inside it (planes, stems, incursions) fails the depth test and
+      // disappears. Drawn last, the zone's tinted surface blends over them instead.
+      map.moveLayer("zones");
       setReady(true);
     });
 
