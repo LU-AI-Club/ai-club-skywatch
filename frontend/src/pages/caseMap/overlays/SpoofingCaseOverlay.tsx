@@ -14,6 +14,12 @@
 // anomalous when it set `temporal_bounds`; this file shows that decision and
 // never re-derives it from the track — two versions of the truth is worse than
 // a plainer picture.
+//
+// In plain words, for whoever reads this next: the red line was once drawn
+// longer than the actual problem, which left the big circle stranded mid-line
+// instead of at its end, so it looked like three separate things had happened.
+// The line now matches the problem exactly and the two small dots are gone,
+// leaving one line for *what* went wrong and one circle for *where*.
 // ──────────────────────────────────────────────────────────────────────────
 import { useEffect } from "react";
 import * as L from "leaflet";
@@ -78,9 +84,18 @@ function msOf(iso: string | null | undefined): number | null {
  * The fixes the detector flagged, as a drawable run.
  *
  * `temporal_bounds` is the window the detector objected to, so that window is
- * the answer. One fix of overlap is included on each side where one exists,
- * because a jump is only visible as the *line between* two fixes: a teleport
- * whose run began at the arrival point would draw a single dot and no jump.
+ * the answer — exactly, with nothing added either side.
+ *
+ * It used to be drawn one fix wider on each side, on the reasoning that a jump
+ * needs two points to read as a line. That reasoning was wrong: a pair-based
+ * finding already spans two reports, so the line exists without help. What the
+ * padding did instead was push the line's ends past the finding and leave the
+ * detection's own marker floating mid-line, which read as three separate
+ * things having happened. The first person to look at it asked what the three
+ * dots were.
+ *
+ * The one case that does need help is a window so narrow only one report falls
+ * inside it; there the next report is added so a line can be drawn at all.
  */
 function flaggedRun(
   points: TrackPoint[],
@@ -98,8 +113,11 @@ function flaggedRun(
   });
   if (inside.length === 0) return [];
 
-  const from = Math.max(0, inside[0] - 1);
-  const to = Math.min(latlngs.length - 1, inside[inside.length - 1] + 1);
+  const from = inside[0];
+  let to = inside[inside.length - 1];
+  // One report inside the window: borrow the next one so there is a line to
+  // draw rather than a single point.
+  if (to === from) to = Math.min(latlngs.length - 1, to + 1);
   return latlngs.slice(from, to + 1);
 }
 
@@ -145,22 +163,14 @@ export function SpoofingCaseOverlay({ row }: CaseOverlayProps) {
       msOf(row.temporal_bounds_start),
       msOf(row.temporal_bounds_end),
     );
+    // No markers on its ends: the line now spans exactly the reports that
+    // disagreed, so its ends are already the finding's ends, and the detection
+    // marker below sits at one of them. Two marks — the line and the ring —
+    // say what and where. A third says nothing and invites the question.
     if (flagged.length > 1) {
       L.polyline(flagged, { color: ALERT, weight: 4, opacity: 0.95 })
         .bindPopup(popup)
         .addTo(layer);
-
-      // Both ends of the bad stretch, so a two-fix jump reads as a jump rather
-      // than as a line that happens to be red.
-      for (const end of [flagged[0], flagged[flagged.length - 1]]) {
-        L.circleMarker(end, {
-          radius: 5,
-          color: ALERT,
-          weight: 2,
-          fillColor: ALERT,
-          fillOpacity: 0.9,
-        }).addTo(layer);
-      }
     }
 
     // 3. The detection's own position, when it has one.
