@@ -185,6 +185,11 @@ export function Nfz3DMap({
     [zones, selectedZone, exag],
   );
 
+  const zonesWithBounds = useMemo(
+    () => zones.map((zone) => ({ zone, bounds: bboxOf(zone.geometry) })),
+    [zones],
+  );
+
   const { planes, stems, insideCount } = useMemo(() => {
     const planes: GeoJSON.Feature[] = [];
     const stems: GeoJSON.Feature[] = [];
@@ -194,12 +199,23 @@ export function Nfz3DMap({
       const [lon, lat] = a.geometry.coordinates;
       const alt = aircraftAltFt(a);
       if (alt == null) continue;
-      const inZone = zones.find(
-        (z) =>
-          alt >= floorFt(z.properties) &&
-          alt <= ceilingFt(z.properties) &&
-          geomContains(z.geometry, lon, lat),
-      );
+      const inZone = zonesWithBounds.find(({ zone, bounds }) => {
+        if (
+          !bounds ||
+          alt < floorFt(zone.properties) ||
+          alt > ceilingFt(zone.properties)
+        ) {
+          return false;
+        }
+        const [[minLon, minLat], [maxLon, maxLat]] = bounds;
+        return (
+          lon >= minLon &&
+          lon <= maxLon &&
+          lat >= minLat &&
+          lat <= maxLat &&
+          geomContains(zone.geometry, lon, lat)
+        );
+      })?.zone;
       if (inZone) insideCount++;
       const stale = a.properties.position_age_hours > 0.1;
       const color = inZone ? "#ef4444" : stale ? "#64748b" : "#22d3ee";
@@ -231,7 +247,7 @@ export function Nfz3DMap({
       }
     }
     return { planes, stems, insideCount };
-  }, [aircraft, zones, showAircraft, exag, planeScale]);
+  }, [aircraft, zonesWithBounds, showAircraft, exag, planeScale]);
 
   const incursionData = useMemo(() => {
     const out: GeoJSON.Feature[] = [];
@@ -383,10 +399,20 @@ export function Nfz3DMap({
     const map = mapRef.current;
     if (!map || !ready) return;
     (map.getSource("zones") as GeoJSONSource).setData(zoneData);
+  }, [ready, zoneData]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
     (map.getSource("planes") as GeoJSONSource).setData(fc(planes));
     (map.getSource("stems") as GeoJSONSource).setData(fc(stems));
+  }, [ready, planes, stems]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
     (map.getSource("incursions") as GeoJSONSource).setData(incursionData);
-  }, [ready, zoneData, planes, stems, incursionData]);
+  }, [ready, incursionData]);
 
   // ---- fly to selection -----------------------------------------------------------
 
@@ -409,10 +435,11 @@ export function Nfz3DMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready || !selectedZone) return;
-    const z = zones.find((x) => x.properties.zone_id === selectedZone);
-    const bb = z && bboxOf(z.geometry);
-    if (bb) map.fitBounds(bb, { padding: 60, pitch: 60, bearing: map.getBearing(), duration: 900, maxZoom: 11 });
-  }, [selectedZone, ready, zones]);
+    const bounds = zonesWithBounds.find(
+      ({ zone }) => zone.properties.zone_id === selectedZone,
+    )?.bounds;
+    if (bounds) map.fitBounds(bounds, { padding: 60, pitch: 60, bearing: map.getBearing(), duration: 900, maxZoom: 11 });
+  }, [selectedZone, ready, zonesWithBounds]);
 
   const resetView = () => {
     const [lat, lon] = config.mapCenter;
