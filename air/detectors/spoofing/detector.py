@@ -181,18 +181,30 @@ class SpoofingDetector(BaseDetector):
             across sliding windows because they do not move. The track-wide
             default does move, which is why the gates that keep it are
             entity-scoped in ``air/detectors/spoofing/emit.py``.
+
+            The position defaults the same way, and must be overridable for
+            the same reason. It was not: a caller could move a finding's time
+            window to the moment it happened while its position stayed at the
+            end of the whole track. The case map draws the flagged stretch
+            from the bounds and the marker from the position, so the two
+            disagreed -- the marker sat past the end of the stretch it was
+            meant to mark. Bounds and position describe the same event, so
+            whoever sets one sets the other.
+
+            In plain words: one rule was putting its map marker at the end of
+            the aircraft's whole flight instead of at the spot it went wrong.
             """
             kwargs.setdefault("details", details)
             kwargs.setdefault("observed_from", track[0].observed_at)
             kwargs.setdefault("observed_to", track[-1].observed_at)
+            kwargs.setdefault("latitude", track[-1].latitude)
+            kwargs.setdefault("longitude", track[-1].longitude)
+            kwargs.setdefault("altitude_ft", track[-1].altitude_ft)
             return SpoofingEvent(
                 gate=gate,
                 detection_type=detection_type,
                 reason=reason,
                 icao24s=(icao24,),
-                latitude=track[-1].latitude,
-                longitude=track[-1].longitude,
-                altitude_ft=track[-1].altitude_ft,
                 **kwargs,
             )
 
@@ -257,6 +269,14 @@ class SpoofingDetector(BaseDetector):
                     # genuinely separate findings.
                     observed_from=last.observed_at,
                     observed_to=first.observed_at,
+                    # And the position with them: where it came back, which is
+                    # the end of the stretch those bounds describe. Left to the
+                    # default this would be the end of the whole track, and the
+                    # case map would mark the finding somewhere past the gap it
+                    # is about.
+                    latitude=first.latitude,
+                    longitude=first.longitude,
+                    altitude_ft=first.altitude_ft,
                     details={
                         **details,
                         "gap_s": gap_s,

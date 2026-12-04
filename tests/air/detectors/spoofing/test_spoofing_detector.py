@@ -94,3 +94,103 @@ def test_every_negative_fixture_stays_quiet(observations_from):
 
 def test_detect_survives_an_empty_context():
     assert SpoofingDetector().detect(DetectionContext()) == []
+
+
+# ---------------------------------------------------------------------------
+# Where a finding is placed on the map.
+#
+# The case map draws the flagged stretch from a finding's temporal bounds and
+# the marker from its position, so the two have to describe the same event. In
+# reappear_v1 they did not: its bounds were moved to the gap the aircraft went
+# quiet in, while its position kept the shared default -- the end of the whole
+# track. The marker landed past the end of the stretch it was meant to mark.
+#
+# Nothing caught it. The rule has never fired on live data and no test looked
+# at where its finding sat, so the whole suite passed while the map was wrong.
+# These two tests are that missing check.
+# ---------------------------------------------------------------------------
+
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+from air.detectors.spoofing import build_detector  # noqa: E402
+from air.models.observation import AdsbObservation  # noqa: E402
+
+_T0 = datetime(2026, 9, 1, tzinfo=timezone.utc)
+
+
+def _fix(offset_s: float, latitude: float, longitude: float) -> AdsbObservation:
+    return AdsbObservation(
+        icao24="a1b2c3",
+        observed_at=_T0 + timedelta(seconds=offset_s),
+        latitude=latitude,
+        longitude=longitude,
+        altitude_ft=35000.0,
+        ground_speed_kt=450.0,
+        track_deg=90.0,
+        vertical_rate_fpm=0.0,
+        nic=8,
+        nacp=9,
+        receiver_id="lyh-01",
+    )
+
+
+# Three fixes near Lynchburg, two minutes of silence, then it reappears about
+# 200 nm east -- far past the ~33 nm a 1,000 kt cap allows in that time -- and
+# then keeps flying. The track therefore ENDS well past where it reappeared,
+# which is what makes the two positions distinguishable.
+_REAPPEARED_AT = (37.0, -75.0)
+_IMPOSSIBLE_REAPPEARANCE = [
+    _fix(0, 37.0, -79.0),
+    _fix(5, 37.0, -78.98),
+    _fix(10, 37.0, -78.96),
+    _fix(130, *_REAPPEARED_AT),
+    _fix(135, 37.0, -74.98),
+    _fix(140, 37.0, -74.5),
+]
+
+
+def _reappearance():
+    found = build_detector().detect_observations(_IMPOSSIBLE_REAPPEARANCE)
+    hits = [d for d in found if d.metadata.get("gate") == "reappear_v1"]
+    assert hits, "the fixture no longer trips reappear_v1; fix the fixture, not the test"
+    return hits[0]
+
+
+def test_a_reappearance_is_placed_where_the_aircraft_came_back():
+    centroid = _reappearance().geospatial_context.centroid
+    assert (centroid.latitude, centroid.longitude) == _REAPPEARED_AT
+
+
+def test_a_reappearance_is_not_placed_at_the_end_of_the_track():
+    """The bug this guards, stated as itself.
+
+    Asserted separately because the test above would also pass if the track
+    happened to end where the aircraft reappeared -- which is exactly the case
+    a fixture is most likely to drift into.
+    """
+    centroid = _reappearance().geospatial_context.centroid
+    last = _IMPOSSIBLE_REAPPEARANCE[-1]
+    assert (centroid.latitude, centroid.longitude) != (last.latitude, last.longitude)
+
+
+def test_the_marker_sits_inside_the_stretch_the_bounds_describe():
+    """The invariant the case map relies on, for this rule.
+
+    The overlay paints the reports between the bounds and puts the marker at
+    the position. If the position is outside that window the marker floats
+    away from the red line, which is how the bug showed up on screen.
+    """
+    finding = _reappearance()
+    start = finding.temporal_bounds.start_time
+    end = finding.temporal_bounds.end_time or start
+    centroid = finding.geospatial_context.centroid
+
+    inside = [
+        o
+        for o in _IMPOSSIBLE_REAPPEARANCE
+        if start <= o.observed_at <= end
+    ]
+    assert inside, "the bounds select no reports at all"
+    assert (centroid.latitude, centroid.longitude) in {
+        (o.latitude, o.longitude) for o in inside
+    }
