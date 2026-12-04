@@ -156,8 +156,8 @@ export function Nfz3DMap({
   const [ready, setReady] = useState(false);
   const [exag, setExag] = useState(2.5);
   const [zoom, setZoom] = useState(config.mapZoom - 0.7);
-  // Keep aircraft readable at overview zoom without turning them into giant blocks.
-  const planeScale = Math.min(1.8, Math.max(0.45, 2 ** (8.3 - zoom)));
+  // Plane arrows are sized in metres, so grow them when zoomed out to stay visible.
+  const planeScale = Math.min(5, Math.max(0.5, 2 ** (10 - zoom)));
   const { aircraft } = useObservations();
 
   const cb = useRef({ onSelectZone, onSelect });
@@ -218,7 +218,7 @@ export function Nfz3DMap({
       })?.zone;
       if (inZone) insideCount++;
       const stale = a.properties.position_age_hours > 0.1;
-      const color = inZone ? "#fb5268" : stale ? "#64748b" : "#67e8f9";
+      const color = inZone ? "#ef4444" : stale ? "#64748b" : "#22d3ee";
       const base = alt * FT_TO_M * exag;
       const props = {
         icao24: a.properties.icao24,
@@ -241,7 +241,7 @@ export function Nfz3DMap({
       if (alt > 0) {
         stems.push({
           type: "Feature",
-          geometry: localPolygon(lon, lat, square(18 * planeScale)),
+          geometry: localPolygon(lon, lat, square(45 * planeScale)),
           properties: { color, base: 0, top: base },
         });
       }
