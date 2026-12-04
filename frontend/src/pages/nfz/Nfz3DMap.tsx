@@ -154,10 +154,10 @@ export function Nfz3DMap({
   const mapRef = useRef<MlMap | null>(null);
   const popupRef = useRef<maplibregl.Popup | null>(null);
   const [ready, setReady] = useState(false);
-  const [exag, setExag] = useState(4);
+  const [exag, setExag] = useState(2.5);
   const [zoom, setZoom] = useState(config.mapZoom - 0.7);
-  // Plane arrows are sized in metres, so grow them when zoomed out to stay visible.
-  const planeScale = Math.min(5, Math.max(0.5, 2 ** (10 - zoom)));
+  // Keep aircraft readable at overview zoom without turning them into giant blocks.
+  const planeScale = Math.min(1.8, Math.max(0.45, 2 ** (8.3 - zoom)));
   const { aircraft } = useObservations();
 
   const cb = useRef({ onSelectZone, onSelect });
@@ -218,7 +218,7 @@ export function Nfz3DMap({
       })?.zone;
       if (inZone) insideCount++;
       const stale = a.properties.position_age_hours > 0.1;
-      const color = inZone ? "#ef4444" : stale ? "#64748b" : "#22d3ee";
+      const color = inZone ? "#fb5268" : stale ? "#64748b" : "#67e8f9";
       const base = alt * FT_TO_M * exag;
       const props = {
         icao24: a.properties.icao24,
@@ -241,7 +241,7 @@ export function Nfz3DMap({
       if (alt > 0) {
         stems.push({
           type: "Feature",
-          geometry: localPolygon(lon, lat, square(45 * planeScale)),
+          geometry: localPolygon(lon, lat, square(18 * planeScale)),
           properties: { color, base: 0, top: base },
         });
       }
@@ -289,12 +289,46 @@ export function Nfz3DMap({
         sources: {
           base: {
             type: "raster",
-            tiles: [config.tileUrl],
+            tiles: [
+              "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            ],
             tileSize: 256,
-            attribution: config.tileAttribution,
+            attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+          },
+          labels: {
+            type: "raster",
+            tiles: [
+              "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+            ],
+            tileSize: 256,
+            attribution: "Labels © Esri",
           },
         },
-        layers: [{ id: "base", type: "raster", source: "base" }],
+        layers: [
+          {
+            id: "background",
+            type: "background",
+            paint: { "background-color": "#071426" },
+          },
+          {
+            id: "base",
+            type: "raster",
+            source: "base",
+            paint: {
+              "raster-opacity": 0.76,
+              "raster-saturation": -0.18,
+              "raster-contrast": 0.08,
+              "raster-brightness-min": 0,
+              "raster-brightness-max": 0.74,
+            },
+          },
+          {
+            id: "labels",
+            type: "raster",
+            source: "labels",
+            paint: { "raster-opacity": 0.82 },
+          },
+        ],
       },
     });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
@@ -326,7 +360,8 @@ export function Nfz3DMap({
         paint: {
           "line-color": ["get", "color"],
           "line-width": ["case", ["get", "selected"], 3, 1.5],
-          "line-opacity": 0.9,
+          "line-opacity": 0.95,
+          "line-blur": ["case", ["get", "selected"], 1.2, 0.45],
         },
       });
       map.addLayer({
@@ -342,7 +377,7 @@ export function Nfz3DMap({
           ],
           "fill-extrusion-base": ["get", "base"],
           "fill-extrusion-height": ["get", "top"],
-          "fill-extrusion-opacity": 0.28,
+          "fill-extrusion-opacity": 0.22,
         },
       });
       extrusion("stems", 0.45);
@@ -463,8 +498,8 @@ export function Nfz3DMap({
           <input
             type="range"
             min={1}
-            max={10}
-            step={1}
+            max={8}
+            step={0.5}
             value={exag}
             onChange={(e) => setExag(Number(e.target.value))}
           />
