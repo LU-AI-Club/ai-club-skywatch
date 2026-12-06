@@ -25,7 +25,7 @@ MIGRATION = Path(__file__).resolve().parents[4] / "db" / "schema" / "003_proximi
 
 
 def _detection():
-    [d] = ProximityDetector().detect_observations(load_observations("proximity_head_on.json"))
+    [d] = ProximityDetector().detect_observations(load_observations("proximity/proximity_head_on.json"))
     return d
 
 

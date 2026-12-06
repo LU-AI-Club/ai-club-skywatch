@@ -135,7 +135,7 @@ def test_running_the_detector_leaves_one_detector_runs_row() -> None:
     conn = FakeConn()
     detector = ProximityDetector()
     run_id = start_run(conn, detector.detector_id, detector.detector_version, window=(T0, T1))
-    detections = detector.detect_observations(load_observations("proximity_head_on.json"))
+    detections = detector.detect_observations(load_observations("proximity/proximity_head_on.json"))
     finish_run(conn, run_id, status="SUCCESS", counts={"detections": len(detections)})
 
     assert len(conn.rows) == 1

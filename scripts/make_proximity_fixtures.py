@@ -1,4 +1,4 @@
-"""Generate the synthetic proximity fixtures in air/fixtures/proximity_*.json.
+"""Generate the synthetic proximity fixtures in air/fixtures/proximity/.
 
 Real dangerous-proximity events are rare and nobody labels them, so we script
 encounters where the answer is known BY CONSTRUCTION: we choose where each
@@ -17,7 +17,7 @@ import math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-FIXTURES = Path(__file__).resolve().parents[1] / "air" / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[1] / "air" / "fixtures" / "proximity"
 REF_LAT, REF_LON = 37.4138, -79.1422  # Lynchburg, VA
 T0 = datetime(2026, 9, 1, 0, 30, 0, tzinfo=timezone.utc)
 R = 6_371_000.0
@@ -203,6 +203,7 @@ SCENARIOS = {
 
 
 def main() -> None:
+    FIXTURES.mkdir(parents=True, exist_ok=True)
     for name, scenario in SCENARIOS.items():
         rows = [{"_expect": scenario["_expect"], **rows} if i == 0 else rows for i, rows in enumerate(scenario["rows"])]
         (FIXTURES / name).write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")

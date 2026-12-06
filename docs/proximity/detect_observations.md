@@ -41,7 +41,7 @@ The fixtures cover head-on and crossing encounters plus benign diverging, vertic
 
 All five `@todo("Paul")` decorators have been removed. The rule implementation is supplied by the companion PR #22 (`proximity/calebg/rules`). The focused detector and rules run reports **28 passed**; the full suite reports **118 passed**, with no expected failures.
 
-The head-on fixture command (`python scripts/run_proximity.py air/fixtures/proximity_head_on.json`) completes successfully: **1 detection from 17 observations**, severity HIGH, predicted horizontal separation approximately **0.20 nm**, predicted vertical separation **200 ft**, and time to closest approach approximately **58 seconds**. These results were verified with the companion rules branch included.
+The head-on fixture command (`python scripts/run_proximity.py air/fixtures/proximity/proximity_head_on.json`) completes successfully: **1 detection from 17 observations**, severity HIGH, predicted horizontal separation approximately **0.20 nm**, predicted vertical separation **200 ft**, and time to closest approach approximately **58 seconds**. These results were verified with the companion rules branch included.
 
 ## Fixture output screenshot
 

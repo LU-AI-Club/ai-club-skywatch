@@ -1,6 +1,6 @@
 """Run the proximity detector on a fixture and print detections as JSON.
 
-    python scripts/run_proximity.py air/fixtures/proximity_head_on.json
+    python scripts/run_proximity.py air/fixtures/proximity/proximity_head_on.json
 
 Thin on purpose: load, detect, print. No database, no network.
 """

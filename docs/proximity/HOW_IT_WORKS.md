@@ -8,7 +8,7 @@ Read this once and you'll know where everything lives. About ten minutes.
 git checkout Proximity_Detector
 git pull
 pytest -q
-python scripts/run_proximity.py air/fixtures/proximity_head_on.json
+python scripts/run_proximity.py air/fixtures/proximity/proximity_head_on.json
 ```
 
 One alert prints out. The rest of this explains where it came from.
@@ -28,7 +28,7 @@ are right now — that's easy and it's useless. We project them forward.
 
 ## The input
 
-Open `air/fixtures/proximity_head_on.json`. Two aircraft, `aaa001` and
+Open `air/fixtures/proximity/proximity_head_on.json`. Two aircraft, `aaa001` and
 `bbb002`, flying straight at each other.
 
 Look at the timestamps:

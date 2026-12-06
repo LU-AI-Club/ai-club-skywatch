@@ -238,7 +238,7 @@ def test_zero_and_infinite_max_gap_remain_valid(max_gap_s, expected):
 # --- align_tracks: done, but depends on interpolate_to_grid ---------------------
 def test_align_tracks_puts_both_aircraft_on_the_same_ticks():
     cfg = load_config()
-    snapshots = align_tracks(load_observations("proximity_head_on.json"), cfg)
+    snapshots = align_tracks(load_observations("proximity/proximity_head_on.json"), cfg)
     # The fixture's two aircraft NEVER report at the same instant, yet after
     # alignment every tick from 2 s to 19 s holds one point for each of them.
     both = [t for t, snap in snapshots.items() if {o.icao24 for o in snap} == {"aaa001", "bbb002"}]

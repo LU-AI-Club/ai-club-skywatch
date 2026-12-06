@@ -379,7 +379,7 @@ the geometry is standard-library `math`.
 ```bash
 pip install -e ".[dev,eda]"
 pytest -q                                                      # 129 passed
-python scripts/run_proximity.py air/fixtures/proximity_head_on.json
+python scripts/run_proximity.py air/fixtures/proximity/proximity_head_on.json
 ```
 
 Against recorded traffic:
