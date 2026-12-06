@@ -96,9 +96,28 @@ Once up: API docs at **http://localhost:8000/docs**, web UI at
 `postgresql://skywatch:skywatch@localhost:5432/skywatch`.
 
 Full pipeline walkthrough (loading data, running detectors, the poller):
-[docs/guides/RUN_PIPELINE.md](docs/guides/RUN_PIPELINE.md). The detector runners
-depend on the `air/live` spine; until that is fully implemented a runner
-container may exit with `NotImplementedError`, but the image and wiring are ready.
+[docs/guides/RUN_PIPELINE.md](docs/guides/RUN_PIPELINE.md).
+
+## Load demo detections
+
+With the database running (`docker compose up -d db`) and the `db` extra
+installed (plus `nfz` for the no-fly-zone script: `pip install -e ".[db,nfz]"`),
+these scripts seed each detector's curated demo scenarios — they rebase the
+fixture timestamps to *now*, run the detector, and upsert the findings so
+`/cases`, `/map` and the detector pages show recent, genuine detections. They
+read `SKYWATCH_DB_DSN` (default
+`postgresql://skywatch:skywatch@localhost:5432/skywatch`) and are safe to re-run.
+
+```bash
+python scripts/add_spoofing_detections.py       # load the spoofing demo set
+python scripts/add_proximity_detections.py      # load the proximity demo set
+python scripts/add_no_fly_zone_detections.py    # load the no-fly-zone demo set
+```
+
+Each takes the same flags: `--list` (print the set; add `--verify` to check each
+fires as claimed), `--only <name>` (load a single scenario), and `--truncate`
+(remove the rows this script previously wrote). The no-fly-zone script also
+takes `--at <time>` to rehearse a specific demo time.
 
 ## Read next
 
