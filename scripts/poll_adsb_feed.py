@@ -5,7 +5,7 @@ a recorded CSV, it polls the read-only positions feed on a timer and upserts eac
 aircraft's latest position as one ``observations`` row with ``domain='air'``. The
 local table then mirrors the cloud — same shape, same rows — so detectors read it
 exactly as they will read production (see ``db/README.md`` and
-``docs/ADSB_POSITIONS_FEED_GUIDE.md``).
+``docs/guides/ADSB_POSITIONS_FEED_GUIDE.md``).
 
 The feed already returns observation-ready records: each GeoJSON feature's
 ``properties`` carries the typed columns (``source_id``, ``sog``, ``cog``,

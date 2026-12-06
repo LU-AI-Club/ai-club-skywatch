@@ -253,6 +253,6 @@ altitude` = rebuild with `--build` from current `main`):
   `docker compose --profile runners run --rm --no-deps --entrypoint python no-fly-zone-runner -c "import os, psycopg; from datetime import datetime, timedelta, UTC; from air.live.observations_reader import read_window; now = datetime.now(UTC); obs = read_window(psycopg.connect(os.environ['SKYWATCH_DB_DSN']), start=now - timedelta(minutes=5), end=now); print(len(obs), 'observations,', sum(o.altitude_ft is not None for o in obs), 'with altitude')"`
 - **Poller not inserting?** Check `docker logs skywatch-adsb-poller`. A
   `ConnectTimeout` means the machine is not on an allowlisted network (see
-  `docs/ADSB_POSITIONS_FEED_GUIDE.md`); a TLS error means `sentinel-ca.crt` is
+  `docs/guides/ADSB_POSITIONS_FEED_GUIDE.md`); a TLS error means `sentinel-ca.crt` is
   missing from the repo root. Test from the host first:
   `curl --cacert sentinel-ca.crt -m 15 -s -o /dev/null -w "%{http_code}\n" "https://adsb-ingest.sentinel.xenithsolutions.com/v1/adsb/positions.geojson?lookback_minutes=1&limit=1"` (expect `200`).

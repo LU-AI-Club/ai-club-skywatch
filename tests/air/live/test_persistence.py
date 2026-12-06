@@ -29,7 +29,7 @@ TABLE = "proximity_detections"
 
 
 def _detection() -> Detection:
-    [d] = ProximityDetector().detect_observations(load_observations("proximity_head_on.json"))
+    [d] = ProximityDetector().detect_observations(load_observations("proximity/proximity_head_on.json"))
     return d
 
 

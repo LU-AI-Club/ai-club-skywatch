@@ -22,8 +22,8 @@ def _pair_at(fixture: str, time: str):
 
 
 def test_klyh_turn_makes_predicted_horizontal_gap_one_nm_too_small():
-    start = _pair_at("proximity_klyh_turn_real.json", "00:11:19")
-    later = _pair_at("proximity_klyh_turn_real.json", "00:12:24")
+    start = _pair_at("proximity/proximity_klyh_turn_real.json", "00:11:19")
+    later = _pair_at("proximity/proximity_klyh_turn_real.json", "00:12:24")
     geometry = pair_geometry(*start)
     assert geometry is not None
     assert flag_pair(geometry, load_config()) is None  # 5,000 ft production floor
@@ -42,8 +42,8 @@ def test_klyh_turn_makes_predicted_horizontal_gap_one_nm_too_small():
 
 
 def test_klyh_vertical_rate_projection_misses_level_gap():
-    start = _pair_at("proximity_klyh_vertical_real.json", "00:23:06")
-    later = _pair_at("proximity_klyh_vertical_real.json", "00:24:38")
+    start = _pair_at("proximity/proximity_klyh_vertical_real.json", "00:23:06")
+    later = _pair_at("proximity/proximity_klyh_vertical_real.json", "00:24:38")
     geometry = pair_geometry(*start)
     assert geometry is not None
     assert flag_pair(geometry, load_config()) is None  # floor and INFO removal

@@ -25,7 +25,7 @@ threshold is the work.**
    Slice the JSONL however you like (Python, `jq`) and confirm the counts.
 3. **Investigate, then justify.** Answer the ticket's questions with evidence.
 4. **Finish to the repo's definition of done:** a merged PR with the change
-   **plus a `pytest` test on a fixture** (`docs/DETECTOR_PLAYBOOK.md`). A tuning
+   **plus a `pytest` test on a fixture** (`docs/guides/DETECTOR_PLAYBOOK.md`). A tuning
    change without a test that locks the behavior in is not done.
 5. Every ticket wants a short **root-cause note** in the PR description — what you
    found, why your fix is right, and what you deliberately left alone.

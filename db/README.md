@@ -73,7 +73,7 @@ Three routes, same `observations` shape underneath:
 
    Needs a whitelisted network (hostname is in public DNS) and the SENTINEL
    `sentinel-ca.crt` mounted read-only — never disable certificate verification.
-   See [`docs/ADSB_POSITIONS_FEED_GUIDE.md`](../docs/ADSB_POSITIONS_FEED_GUIDE.md).
+   See [`docs/guides/ADSB_POSITIONS_FEED_GUIDE.md`](../docs/guides/ADSB_POSITIONS_FEED_GUIDE.md).
 3. **Full pipeline (mirrors production).** antenna → gateway → `adsb.raw` Kafka →
    the `adsb-loader` → `observations`. Heavier; the Tech Lead runs this.
 

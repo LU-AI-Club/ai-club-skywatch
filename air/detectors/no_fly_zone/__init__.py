@@ -128,7 +128,7 @@ def build_live_detector(
             airspace_path = configured_airspace_path(cfg)
             _log.warning(
                 "NFZ live: real FAA airspace not found at %s; using TEST zones from %s. "
-                "Generate it with scripts/make_faa_airspace.py (docs/RUN_PIPELINE.md).",
+                "Generate it with scripts/make_faa_airspace.py (docs/guides/RUN_PIPELINE.md).",
                 live, airspace_path,
             )
     extras: tuple[Path, ...] = ()

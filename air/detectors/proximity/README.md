@@ -27,7 +27,7 @@ the board. Non-coders: [DESIGN_CARD.md](DESIGN_CARD.md).
 
 ```bash
 pytest tests/air/detectors/proximity -q -rxX          # the progress board
-python scripts/run_proximity.py air/fixtures/proximity_head_on.json   # the MVP demo
+python scripts/run_proximity.py air/fixtures/proximity/proximity_head_on.json   # the MVP demo
 ```
 
 ## Algorithm (plan steps 1–8 = MVP)

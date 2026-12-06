@@ -280,7 +280,7 @@ pseudo-code is in the comment above the function.
 This one can only go green once everybody else's is finished. When it does:
 
 ```bash
-python scripts/run_proximity.py air/fixtures/proximity_head_on.json
+python scripts/run_proximity.py air/fixtures/proximity/proximity_head_on.json
 ```
 
 prints a real alert as JSON. **That's the Week 6 deliverable.**

@@ -10,7 +10,7 @@ position jumps, kinematic contradictions (reported speed/track vs. what the
 positions imply), or degraded navigation-integrity fields (NIC/NACp).
 
 ## How to work this detector
-1. Read [docs/DETECTOR_PLAYBOOK.md](../../../docs/DETECTOR_PLAYBOOK.md) — the six
+1. Read [docs/guides/DETECTOR_PLAYBOOK.md](../../../docs/guides/DETECTOR_PLAYBOOK.md) — the six
    lanes, the "definition of done", and how to work in parallel.
 2. Read the worked reference [air/detectors/_example_altitude](../_example_altitude).
    Copy its **shape**, not its logic.

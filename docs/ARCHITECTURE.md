@@ -144,7 +144,7 @@ spoofing).
   scoring → emit `Detection` → `BaseDetector`), with tests in
   `tests/air/detectors/test_example_altitude.py`. **Copy its shape**; a real
   detector is the same skeleton with a harder middle.
-- **Six lanes & definition of done:** see `docs/DETECTOR_PLAYBOOK.md`. A detector
+- **Six lanes & definition of done:** see `docs/guides/DETECTOR_PLAYBOOK.md`. A detector
   splits into EDA+fixtures, feature engineering, baseline/reference, core logic,
   scoring+output, evaluation+false-positives. DoD for any task = a merged PR with
   the function **plus a `pytest` test on a fixture, no services**.
@@ -172,11 +172,13 @@ notebooks/                 EDA
 scripts/                   CLI runners (one per detector / for feeds)
 tests/                     mirrors air/, fixture-based, no services
 docs/
-  DETECTOR_PLAYBOOK.md     the six-lane parallel model + DoD (read this)
-  CONTRIBUTING.md          branch → test → PR loop for beginners
+  ARCHITECTURE.md          this file — SENTINEL architecture + repo conventions
+  guides/
+    DETECTOR_PLAYBOOK.md   the six-lane parallel model + DoD (read this)
+    CONTRIBUTING.md        branch → test → PR loop for beginners
 data/                      local datasets (not all committed; see .gitignore)
 ```
-Read, in order: `README.md` → `docs/DETECTOR_PLAYBOOK.md` →
+Read, in order: `README.md` → `docs/guides/DETECTOR_PLAYBOOK.md` →
 `air/detectors/_example_altitude/` → `contracts/README.md`.
 
 ## 6. How to run

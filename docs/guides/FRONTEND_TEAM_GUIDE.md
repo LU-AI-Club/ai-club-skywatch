@@ -96,9 +96,9 @@ docker compose down                     # stop everything (keeps the database)
 
 | Team | API endpoint | Your page file | Your table / columns |
 |------|--------------|----------------|----------------------|
-| **Spoofing** | `GET /spoofing-detections` | `frontend/src/pages/SpoofingPage.tsx` | `spoofing_detections` ([db/schema/002](../db/schema/002_spoofing_detections.sql)) |
-| **Proximity** | `GET /proximity-detections` | `frontend/src/pages/ProximityPage.tsx` | `proximity_detections` ([db/schema/003](../db/schema/003_proximity_detections.sql)) |
-| **No-fly zone** | `GET /no-fly-zone-detections` | `frontend/src/pages/NoFlyZonePage.tsx` | `no_fly_zone_detections` ([db/schema/004](../db/schema/004_no_fly_zone_detections.sql)) |
+| **Spoofing** | `GET /spoofing-detections` | `frontend/src/pages/SpoofingPage.tsx` | `spoofing_detections` ([db/schema/002](../../db/schema/002_spoofing_detections.sql)) |
+| **Proximity** | `GET /proximity-detections` | `frontend/src/pages/ProximityPage.tsx` | `proximity_detections` ([db/schema/003](../../db/schema/003_proximity_detections.sql)) |
+| **No-fly zone** | `GET /no-fly-zone-detections` | `frontend/src/pages/NoFlyZonePage.tsx` | `no_fly_zone_detections` ([db/schema/004](../../db/schema/004_no_fly_zone_detections.sql)) |
 
 ---
 

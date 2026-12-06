@@ -133,7 +133,7 @@ def test_emitted_detection_carries_all_three():
     from tests.conftest import load_observations
     from air.detectors.proximity import ProximityDetector
 
-    det = ProximityDetector().detect_observations(load_observations("proximity_head_on.json"))[0]
+    det = ProximityDetector().detect_observations(load_observations("proximity/proximity_head_on.json"))[0]
     meta = det.metadata
     assert 0.0 <= meta["anomaly_score"] <= 1.0
     assert 0.0 <= meta["raw_model_confidence"] <= 1.0

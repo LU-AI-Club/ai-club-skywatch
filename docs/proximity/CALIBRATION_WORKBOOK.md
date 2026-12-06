@@ -27,7 +27,7 @@ noise, and what to change, is the job.**
    Slice it and confirm the distributions before you theorize.
 3. **Investigate, then justify** each ticket's questions with evidence.
 4. **Finish to the repo's definition of done:** a merged PR with the change
-   **plus a `pytest` test on a fixture** (`docs/DETECTOR_PLAYBOOK.md`).
+   **plus a `pytest` test on a fixture** (`docs/guides/DETECTOR_PLAYBOOK.md`).
 5. Include a short **root-cause note** in every PR: what you found, why the fix is
    right, and what you deliberately left alone.
 

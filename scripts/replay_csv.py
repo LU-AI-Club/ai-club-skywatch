@@ -104,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     # duplicate. Consecutive windows evaluate different moments, and repeated
     # alerts about an ongoing encounter are wanted -- the front end groups them
     # per pair. The detector's own alert_cooldown_s stops them being too
-    # frequent; see docs/proximity/PROX-5_dedup.md.
+    # frequent; see docs/proximity/CALIBRATION_WORKBOOK.md (PROX-5 section).
     dedup = step < args.window
 
     # --- Build the requested detectors; skip (with a note) any not built yet.

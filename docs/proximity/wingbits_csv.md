@@ -77,5 +77,5 @@ One hour of Wingbits traffic within 200 miles of Lynchburg —
 | Runtime | ~30 s |
 
 These are **unreviewed**. Most are expected to be benign — aircraft sequenced
-for the same runway are legitimately 3 nm apart. Judging them is the Week 7
-evaluation lane (`docs/proximity/REVIEW_SHEET.md`).
+for the same runway are legitimately 3 nm apart. Judging them is the manual
+evaluation lane.

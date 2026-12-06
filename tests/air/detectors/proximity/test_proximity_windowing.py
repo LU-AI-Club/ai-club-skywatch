@@ -21,7 +21,7 @@ from air.detectors.proximity import ProximityDetector
 from air.windowing import detection_dedup_key, iter_windows, run_detectors
 from tests.conftest import load_observations
 
-FIXTURE = "proximity_spans_window.json"
+FIXTURE = "proximity/proximity_spans_window.json"
 
 
 def _windowed(window_s, step_s=None):

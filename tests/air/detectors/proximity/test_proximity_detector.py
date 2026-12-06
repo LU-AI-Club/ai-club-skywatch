@@ -15,21 +15,21 @@ from contracts import Detection, SeverityLevel
 from tests.conftest import FIXTURES_DIR, load_observations
 
 FIXTURES = [
-    "proximity_head_on.json",
-    "proximity_diverging.json",
-    "proximity_stacked.json",
-    "proximity_crossing_low.json",
-    "proximity_ground.json",
-    "proximity_spans_window.json",
-    "proximity_standard_vertical.json",
-    "proximity_small_vertical_gap.json",
-    "proximity_far_converging.json",
-    "proximity_near_term.json",
-    "proximity_terminal_altitude.json",
-    "proximity_just_above_floor.json",
+    "proximity/proximity_head_on.json",
+    "proximity/proximity_diverging.json",
+    "proximity/proximity_stacked.json",
+    "proximity/proximity_crossing_low.json",
+    "proximity/proximity_ground.json",
+    "proximity/proximity_spans_window.json",
+    "proximity/proximity_standard_vertical.json",
+    "proximity/proximity_small_vertical_gap.json",
+    "proximity/proximity_far_converging.json",
+    "proximity/proximity_near_term.json",
+    "proximity/proximity_terminal_altitude.json",
+    "proximity/proximity_just_above_floor.json",
     # PROX-7 regression guards: cases the detector must stay quiet on.
-    "proximity_far_apart.json",
-    "proximity_below_5000ft.json",
+    "proximity/proximity_far_apart.json",
+    "proximity/proximity_below_5000ft.json",
 ]
 
 
@@ -47,12 +47,12 @@ def test_fixture_produces_expected_detections(fixture):
 
 
 def test_one_encounter_is_one_detection_not_one_per_second():
-    detections = ProximityDetector().detect_observations(load_observations("proximity_head_on.json"))
+    detections = ProximityDetector().detect_observations(load_observations("proximity/proximity_head_on.json"))
     assert len(detections) == 1
 
 
 def test_detection_is_the_real_contract_with_two_entities():
-    det = ProximityDetector().detect_observations(load_observations("proximity_head_on.json"))[0]
+    det = ProximityDetector().detect_observations(load_observations("proximity/proximity_head_on.json"))[0]
     assert isinstance(det, Detection)
     assert sorted(e.entity_id for e in det.entities_involved) == ["icao24:aaa001", "icao24:bbb002"]
     d = det.to_dict()  # must serialise cleanly for TCE/CAATS
@@ -63,7 +63,7 @@ def test_detection_is_the_real_contract_with_two_entities():
 
 
 def test_explanation_facts_are_observations_not_conclusions():
-    det = ProximityDetector().detect_observations(load_observations("proximity_head_on.json"))[0]
+    det = ProximityDetector().detect_observations(load_observations("proximity/proximity_head_on.json"))[0]
     facts = " ".join(det.metadata["explanation_facts"]).lower()
     for banned in ("dangerous", "violation", "unsafe", "threat", "intent"):
         assert banned not in facts
@@ -72,7 +72,7 @@ def test_explanation_facts_are_observations_not_conclusions():
 
 
 def test_head_on_predicts_the_planted_geometry():
-    det = ProximityDetector().detect_observations(load_observations("proximity_head_on.json"))[0]
+    det = ProximityDetector().detect_observations(load_observations("proximity/proximity_head_on.json"))[0]
     ev = det.evidence[0].metadata
     assert ev["predicted_horizontal_nm"] == pytest.approx(0.2, abs=0.02)
     assert ev["predicted_vertical_ft"] == pytest.approx(200.0, abs=5.0)
