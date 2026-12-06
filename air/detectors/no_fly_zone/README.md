@@ -129,7 +129,7 @@ no_fly_zone/
 └── fixtures/                    hand-built zones and tracks — see its README
 ```
 
-Outside this folder, following the repo-wide layout in `docs/CONTRIBUTING.md`:
+Outside this folder, following the repo-wide layout in `docs/guides/CONTRIBUTING.md`:
 
 ```
 configs/detectors/no_fly_zone.yaml        LEAD-OWNED. Every tunable number lives here.

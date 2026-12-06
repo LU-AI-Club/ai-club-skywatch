@@ -61,9 +61,9 @@ h3, so without `nfz` its tests and CLI fail on import.
 
 Everything green? You're set. Now read, in order:
 
-1. **[docs/DETECTOR_PLAYBOOK.md](docs/DETECTOR_PLAYBOOK.md)** — how one detector
+1. **[docs/guides/DETECTOR_PLAYBOOK.md](docs/guides/DETECTOR_PLAYBOOK.md)** — how one detector
    splits into six parallel, beginner-sized lanes.
-2. **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)** — the branch → test → PR loop.
+2. **[docs/guides/CONTRIBUTING.md](docs/guides/CONTRIBUTING.md)** — the branch → test → PR loop.
 3. **[air/detectors/_example_altitude/](air/detectors/_example_altitude/)** — a
    complete, trivial, passing detector. Copy its **shape**.
 
@@ -83,7 +83,11 @@ air/
 configs/detectors/         per-detector YAML config
 notebooks/                 EDA
 tests/                     mirrors air/, fixture-based, no services
-docs/                      playbook + contributing guide
+docs/
+  ARCHITECTURE.md          SENTINEL architecture + repo conventions (read for context)
+  guides/                  playbook, contributing, pipeline, replay, feed & frontend how-tos
+  spoofing/ proximity/ no_fly_zone/   per-detector docs
+  live_integration/        live-pipeline integration notes
 ```
 
 ## Ground rules

@@ -1,7 +1,7 @@
 """Evaluation harness for the spoofing detector.
 
 No database, no network: everything here is plain functions over fixture
-files and in-memory objects, per docs/DETECTOR_PLAYBOOK.md.
+files and in-memory objects, per docs/guides/DETECTOR_PLAYBOOK.md.
 """
 
 from __future__ import annotations

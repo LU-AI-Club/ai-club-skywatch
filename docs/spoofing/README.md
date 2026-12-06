@@ -3,6 +3,10 @@
 This is the working copy. The PDF handout is a snapshot of it — if the two
 disagree, this file wins.
 
+> **Looking for a specific function?** [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md)
+> is the concise map of every function in the detector, grouped by file, with
+> the config, gate and feature-record tables.
+
 ## 1. Get the code
 
 You need VS Code, Python 3.12, git, and your GitHub account added to

@@ -32,7 +32,7 @@ red, fix that first.
 
 ## The work loop
 
-1. Pick a task from your lane (see `docs/DETECTOR_PLAYBOOK.md`).
+1. Pick a task from your lane (see `docs/guides/DETECTOR_PLAYBOOK.md`).
 2. Make a branch: `git checkout -b spoofing/lane2-haversine` (name it
    `<detector>/<lane>-<thing>`).
 3. Write the function **and** a test that runs on a fixture — no database.

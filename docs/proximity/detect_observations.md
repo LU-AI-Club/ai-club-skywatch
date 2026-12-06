@@ -45,4 +45,4 @@ The head-on fixture command (`python scripts/run_proximity.py air/fixtures/proxi
 
 ## Fixture output screenshot
 
-![Head-on fixture output showing predicted separation of 0.20 nm horizontal and 200 ft vertical, with one detection from 17 observations](detect_observations-output.png)
+![Head-on fixture output showing predicted separation of 0.20 nm horizontal and 200 ft vertical, with one detection from 17 observations](assets/detect_observations-output.png)

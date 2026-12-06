@@ -11,7 +11,7 @@ Shared context: [`SPINE_PLAN.md`](SPINE_PLAN.md) (the full contract) and
 [`DETECTION_TABLE_COLUMNS.md`](DETECTION_TABLE_COLUMNS.md) (the table base).
 Everything finishes to the repo's definition of done: **a merged PR with a
 `pytest` test on a fixture — no live services in the test**
-(`docs/DETECTOR_PLAYBOOK.md`).
+(`docs/guides/DETECTOR_PLAYBOOK.md`).
 
 > **Why your team owns C:** the runner must handle **stateful** detectors that
 > keep findings open across windows — and no-fly-zone is exactly that (incursion

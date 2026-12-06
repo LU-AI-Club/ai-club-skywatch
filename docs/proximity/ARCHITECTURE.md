@@ -317,8 +317,7 @@ Carried in every detection's `limitations` field:
 Additional, at the system level:
 
 - **No ground truth.** Nobody labels near-misses in ADS-B. Evaluation rests on
-  synthetic scenarios with constructed answers plus manual review
-  (`docs/proximity/REVIEW_SHEET.md`).
+  synthetic scenarios with constructed answers plus manual review.
 - **No context filtering yet.** Approach sequencing — aircraft legitimately 3 nm
   in trail for the same runway — is expected to dominate false positives and is
   not yet suppressed.
@@ -403,5 +402,4 @@ detections = ProximityDetector().detect_observations(observations)
 | [`PROJECT_PLAN.md`](PROJECT_PLAN.md) | Full project plan, thresholds rationale, false-positive catalogue |
 | [`TASKS.md`](../../air/detectors/proximity/TASKS.md) | Task board and ownership |
 | [`PR_GUIDE.md`](PR_GUIDE.md) | Branch model, PR format, review checklist |
-| [`REVIEW_SHEET.md`](REVIEW_SHEET.md) | Manual evaluation sheet (Week 7) |
 | Per-function write-ups | `geometry.md`, `interpolate_to_grid.md`, `candidate_pairs.md`, `rules.md`, `detect_observations.md`, `wingbits_csv.md` |
