@@ -92,8 +92,26 @@ def load_manifest() -> list[dict[str, Any]]:
     return json.loads(MANIFEST.read_text(encoding="utf-8"))["scenarios"]
 
 
+def fixture_path(name: str) -> Path:
+    """Find a scenario's fixture, wherever the repo currently keeps them.
+
+    The proximity fixtures sat directly in ``air/fixtures/`` and were later
+    moved into ``air/fixtures/proximity/``. The manifest names them bare, so
+    look in both rather than pinning one: a checkout mid-reorganisation, or a
+    teammate who has pulled on a different day, still runs this script. If a
+    third location ever appears this raises naming every path it tried, which
+    beats a bare FileNotFoundError naming only the one that moved.
+    """
+    candidates = [FIXTURES / "proximity" / name, FIXTURES / name]
+    for path in candidates:
+        if path.is_file():
+            return path
+    tried = ", ".join(str(p) for p in candidates)
+    raise FileNotFoundError(f"fixture {name!r} not found; looked in: {tried}")
+
+
 def observations_of(scenario: dict[str, Any]) -> list[AdsbObservation]:
-    raw = json.loads((FIXTURES / scenario["fixture"]).read_text(encoding="utf-8"))
+    raw = json.loads(fixture_path(scenario["fixture"]).read_text(encoding="utf-8"))
     return [AdsbObservation.from_dict(r) for r in raw]
 
 
@@ -129,6 +147,29 @@ def rebase(observations: list[AdsbObservation], *, end: datetime) -> list[AdsbOb
         return []
     delta = end - max(o.observed_at for o in observations)
     return [replace(o, observed_at=o.observed_at + delta) for o in observations]
+
+
+# Scenarios are built around one reference point (Lynchburg), so loaded as
+# they are every one lands on the same spot, several at the identical
+# latitude and longitude. On the map that is one dot with the rest hidden
+# underneath, and a presenter cannot point at them one at a time.
+#
+# Move each scenario bodily to its own place. The detector measures the pair
+# against each other -- relative position, relative velocity -- so shifting a
+# whole scenario changes nothing it looks at. Diagonal rather than a straight
+# line so two never share a latitude. 0.09 deg is roughly 5 nm, which keeps
+# the set inside one map view while leaving the dots clearly apart.
+SPREAD_DEG = 0.09
+
+
+def spread(observations: list[AdsbObservation], scenario_index: int) -> list[AdsbObservation]:
+    """Offset a whole scenario so the demo set does not stack on one point."""
+    lat_shift = SPREAD_DEG * (scenario_index % 3 - 1)
+    lon_shift = SPREAD_DEG * 1.3 * (scenario_index // 3 - 0.5)
+    return [
+        replace(o, latitude=o.latitude + lat_shift, longitude=o.longitude + lon_shift)
+        for o in observations
+    ]
 
 
 def remap_aircraft(
@@ -355,7 +396,9 @@ def main(argv: list[str] | None = None) -> int:
                 ).total_seconds()
                 if span_s < cooldown_s:
                     end = align_to_cooldown(end, cooldown_s)
-                observations = remap_aircraft(rebase(scenario_obs, end=end), index)
+                observations = spread(
+                    remap_aircraft(rebase(scenario_obs, end=end), index), index
+                )
 
                 total_obs += write_observations(conn, observations, scenario["name"])
                 found = detector.detect_observations(observations)

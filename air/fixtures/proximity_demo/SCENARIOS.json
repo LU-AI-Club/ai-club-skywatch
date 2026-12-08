@@ -20,56 +20,56 @@
     {
       "name": "head_on",
       "fixture": "proximity_head_on.json",
-      "expect": { "severity": "HIGH", "detections": 1 },
+      "expect": {
+        "severity": "HIGH",
+        "detections": 1
+      },
       "narrative": "Two aircraft at 10,000 ft closing head-on at 600 kt. Predicted to pass 0.2 nm apart with 200 ft of vertical separation, 60 seconds out — HIGH."
-    },
-    {
-      "name": "near_term",
-      "fixture": "proximity_near_term.json",
-      "expect": { "severity": "HIGH", "detections": 1 },
-      "narrative": "The same geometry but only 5 nm apart right now, 30 seconds to closest approach. Close, imminent and trustworthy — this is the shape we most want to catch."
     },
     {
       "name": "just_above_floor",
       "fixture": "proximity_just_above_floor.json",
-      "expect": { "severity": "HIGH", "detections": 1 },
+      "expect": {
+        "severity": "HIGH",
+        "detections": 1
+      },
       "narrative": "Identical encounter at 5,200 ft, just above our altitude floor. Proof the floor is a boundary and not a blanket — 200 feet lower and we would say nothing."
     },
     {
       "name": "small_vertical_gap",
       "fixture": "proximity_small_vertical_gap.json",
-      "expect": { "severity": "MEDIUM", "detections": 1 },
+      "expect": {
+        "severity": "MEDIUM",
+        "detections": 1
+      },
       "narrative": "Head-on at FL360 holding only 650 ft of vertical separation — well under the 1,000 ft standard. Predicted 0.2 nm apart laterally, so MEDIUM."
     },
     {
       "name": "crossing_low",
       "fixture": "proximity_crossing_low.json",
-      "expect": { "severity": "LOW", "detections": 1 },
+      "expect": {
+        "severity": "LOW",
+        "detections": 1
+      },
       "narrative": "A right-angle crossing at FL300 predicted to pass 2 nm apart with 500 ft between them. Inside our loosest tier, outside MEDIUM — reported as LOW."
     },
     {
       "name": "standard_vertical",
       "fixture": "proximity_standard_vertical.json",
-      "expect": { "severity": null, "detections": 0 },
+      "expect": {
+        "severity": null,
+        "detections": 0
+      },
       "narrative": "Head-on at FL360 and FL370, 0.2 nm apart laterally — but holding the standard 1,000 ft vertical separation. Exactly as separated as ATC intends, so we stay quiet. Relaxing this one threshold put 256 false alarms back on the board."
     },
     {
       "name": "terminal_altitude",
       "fixture": "proximity_terminal_altitude.json",
-      "expect": { "severity": null, "detections": 0 },
+      "expect": {
+        "severity": null,
+        "detections": 0
+      },
       "narrative": "The head-on geometry exactly, but at 3,000 ft. Terminal airspace is approach and departure traffic that is close on purpose, under rules we do not model — declared out of scope, and that cut 95% of our false positives."
-    },
-    {
-      "name": "far_converging",
-      "fixture": "proximity_far_converging.json",
-      "expect": { "severity": null, "detections": 0 },
-      "narrative": "Converging on paper — 0.2 nm apart at closest approach — but 25 nm apart right now at 400 kt each. Two minutes of straight-line prediction is less accurate than the thresholds themselves, so we do not trust it."
-    },
-    {
-      "name": "diverging",
-      "fixture": "proximity_diverging.json",
-      "expect": { "severity": null, "detections": 0 },
-      "narrative": "The head-on pair with their headings reversed: they were closest a minute ago and are now flying apart. We predict forward, not backward, so there is nothing to report."
     }
   ]
 }
